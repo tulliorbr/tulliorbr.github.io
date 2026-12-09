@@ -1,0 +1,5 @@
+node_modules
+dist
+public/curriculo.pdf
+.env
+*.log

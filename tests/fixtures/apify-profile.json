@@ -1,0 +1,59 @@
+[
+  {
+    "id": "ACoAAA123",
+    "publicIdentifier": "tulliorrauber",
+    "linkedinUrl": "https://www.linkedin.com/in/tulliorrauber",
+    "firstName": "Tullio",
+    "lastName": "Rohers Rauber",
+    "headline": "Engenheiro de Dados — Analytics & IA",
+    "about": "Apaixonado por dados.\n\n– Construo pipelines\n– Automatizo processos 2019–2024",
+    "photo": "https://media.licdn.com/dms/image/v2/abc/profile-displayphoto.jpg",
+    "location": { "linkedinText": "Porto Alegre, Rio Grande do Sul, Brasil", "countryCode": "BR" },
+    "experience": [
+      {
+        "position": "Engenheiro de Dados",
+        "location": "Porto Alegre, RS",
+        "employmentType": "Full-time",
+        "workplaceType": "Hybrid",
+        "companyName": "Data4Company",
+        "companyLinkedinUrl": "https://www.linkedin.com/company/data4company/",
+        "duration": "1 yr 7 mos",
+        "description": "Pipelines em Python\nModelagem dimensional",
+        "skills": ["Python", "SQL"],
+        "startDate": { "month": "Jan", "year": 2024, "text": "Jan 2024" },
+        "endDate": { "text": "Present" }
+      },
+      {
+        "position": "Analista de BI",
+        "companyName": "Data4Company",
+        "companyLinkedinUrl": "javascript:alert(1)",
+        "description": "<img src=x onerror=alert(1)>",
+        "startDate": { "month": "Mar", "year": 2021, "text": "Mar 2021" },
+        "endDate": { "month": "Dec", "year": 2023, "text": "Dec 2023" }
+      },
+      {
+        "position": "Estagiário",
+        "companyName": "Empresa Antiga",
+        "startDate": { "year": 2019, "text": "2019" },
+        "endDate": { "year": 2020, "text": "2020" }
+      }
+    ],
+    "education": [
+      {
+        "schoolName": "Universidade Federal",
+        "schoolLinkedinUrl": "https://www.linkedin.com/school/ufrgs/",
+        "degree": "Bacharelado",
+        "fieldOfStudy": "Ciência da Computação",
+        "startDate": { "year": 2015, "text": "2015" },
+        "endDate": { "year": 2019, "text": "2019" },
+        "period": "2015 - 2019"
+      }
+    ],
+    "certifications": [
+      { "title": "AWS Cloud Practitioner", "issuedAt": "Issued Sep 2023", "issuedBy": "Amazon Web Services", "issuedByLink": "https://www.linkedin.com/company/amazon-web-services/" }
+    ],
+    "languages": [ { "name": "Inglês", "proficiency": "Full professional proficiency" } ],
+    "skills": [ { "name": "Python", "endorsements": "3 endorsements" }, { "name": "SQL" }, { "name": "Python" } ],
+    "status": 200
+  }
+]

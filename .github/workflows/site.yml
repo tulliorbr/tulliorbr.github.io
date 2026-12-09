@@ -1,0 +1,95 @@
+name: LinkedIn sync e deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Toda segunda às 09:00 UTC. O plano grátis do Apify tem limite total de perfis, então semanal é o equilíbrio.
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Aceitar uma leitura sem experiências (use só se você realmente apagou tudo do LinkedIn)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Ler LinkedIn via Apify
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_PROFILE_MODE: ${{ vars.APIFY_PROFILE_MODE }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then npm run sync -- --force; else npm run sync; fi
+      - name: Testes com os dados novos
+        run: npm test
+      - name: Commit se algo mudou
+        run: |
+          git config user.name "linkedin-sync[bot]"
+          git config user.email "linkedin-sync[bot]@users.noreply.github.com"
+          git add data/linkedin.json
+          git add public/profile.* 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "LinkedIn sem mudanças."
+          else
+            git commit -m "chore: sincroniza dados do LinkedIn"
+            git push
+          fi
+
+  build:
+    needs: sync
+    if: ${{ !cancelled() && (needs.sync.result == 'success' || needs.sync.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build (gera também o currículo em PDF)
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

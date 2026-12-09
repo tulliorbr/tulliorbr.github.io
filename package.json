@@ -1,0 +1,36 @@
+{
+  "name": "portfolio-tullio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx scripts/build-resume.ts && vite",
+    "build": "tsx scripts/build-resume.ts && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "sync": "tsx scripts/sync-linkedin.ts",
+    "resume": "tsx scripts/build-resume.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "knip": "knip"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pdfkit": "^0.17.7",
+    "@types/three": "^0.187.0",
+    "jsdom": "^31.0.1",
+    "knip": "^6.55.0",
+    "pdfkit": "^0.21.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

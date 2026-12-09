@@ -1,0 +1,17 @@
+{
+  "projects": [
+    {
+      "name": "Projeto exemplo um",
+      "year": 2026,
+      "summary": "Substitua este texto em content/projects.json pelo resumo do seu projeto.",
+      "description": "Conte o problema, o que você construiu e qual foi o impacto. Uma ou duas frases bastam.",
+      "technologies": ["python", "airflow", "aws"]
+    },
+    {
+      "name": "Projeto exemplo dois",
+      "year": 2025,
+      "summary": "Outro projeto de exemplo, com link para o repositório.",
+      "technologies": ["typescript", "react", "node.js"]
+    }
+  ]
+}

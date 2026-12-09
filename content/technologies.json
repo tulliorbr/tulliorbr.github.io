@@ -1,0 +1,18 @@
+{
+  "technologies": [
+    { "id": "python", "name": "Python", "group": "Linguagens", "links": ["pandas", "airflow", "spark", "sql"], "note": "Linguagem principal para dados e automação" },
+    { "id": "sql", "name": "SQL", "group": "Linguagens", "links": ["postgresql", "dbt", "power-bi"] },
+    { "id": "typescript", "name": "TypeScript", "group": "Linguagens", "links": ["react", "node.js"] },
+    { "id": "pandas", "name": "Pandas", "group": "Dados", "links": [] },
+    { "id": "spark", "name": "Spark", "group": "Dados", "links": ["aws"] },
+    { "id": "airflow", "name": "Airflow", "group": "Dados", "links": ["docker"] },
+    { "id": "dbt", "name": "dbt", "group": "Dados", "links": ["postgresql"] },
+    { "id": "postgresql", "name": "PostgreSQL", "group": "Bancos", "links": [] },
+    { "id": "power-bi", "name": "Power BI", "group": "Visualização", "links": [] },
+    { "id": "docker", "name": "Docker", "group": "Cloud e DevOps", "links": ["aws"] },
+    { "id": "aws", "name": "AWS", "group": "Cloud e DevOps", "links": [] },
+    { "id": "git", "name": "Git", "group": "Cloud e DevOps", "links": ["docker"] },
+    { "id": "react", "name": "React", "group": "Web", "links": [] },
+    { "id": "node.js", "name": "Node.js", "group": "Web", "links": ["postgresql"] }
+  ]
+}

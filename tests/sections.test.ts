@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import fixture from './fixtures/apify-profile.json'
+import { normalizeApifyProfile } from '../src/lib/linkedin/normalize'
+import { h, link } from '../src/ui/dom'
+import { renderAbout, renderExperience, renderEducation, renderProjects, renderResume } from '../src/ui/sections'
+import { localImage } from '../src/ui/dom'
+
+const XSS = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>'
+const { profile } = normalizeApifyProfile(fixture[0], 'https://www.linkedin.com/in/tulliorrauber/')
+
+describe('dom helpers', () => {
+  it('renders strings as text, never as HTML', () => {
+    const el = h('p', {}, XSS)
+    expect(el.textContent).toBe(XSS)
+    expect(el.querySelector('img,script')).toBeNull()
+  })
+  it('refuses unsafe hrefs', () => {
+    expect(link('javascript:alert(1)', 'x')).toBeNull()
+    expect(link('http://x.com', 'x')).toBeNull()
+  })
+  it('opens external links safely', () => {
+    const a = link('https://github.com/x', 'gh')!
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(a.getAttribute('target')).toBe('_blank')
+  })
+  it('refuses inline style attributes (blocked by the CSP)', () => {
+    expect(() => h('div', { style: 'color:red' })).toThrow()
+  })
+  it('refuses event handler attributes', () => {
+    expect(() => h('div', { onclick: 'alert(1)' } as never)).toThrow()
+  })
+})
+
+describe('sections', () => {
+  it('renders experience grouped by company as a timeline without cards', () => {
+    const el = renderExperience(profile)!
+    expect(el.textContent).toContain('Data4Company')
+    expect(el.textContent).toContain('Engenheiro de Dados')
+    expect(el.textContent).toContain('jan 2024 até hoje')
+    expect(el.querySelectorAll('[data-company]').length).toBe(2)
+    expect(el.querySelector('.card')).toBeNull()
+  })
+
+  it('escapes hostile scraped content', () => {
+    const hostile = { ...profile, experience: [{ ...profile.experience[0]!, title: XSS, description: XSS }] }
+    const el = renderExperience(hostile)!
+    expect(el.querySelector('img,script')).toBeNull()
+    expect(el.textContent).toContain('onerror')
+  })
+
+  it('hides empty sections', () => {
+    expect(renderExperience({ ...profile, experience: [] })).toBeNull()
+    expect(renderEducation({ ...profile, education: [], certifications: [], languages: [] })).toBeNull()
+    expect(renderProjects([], [])).toBeNull()
+  })
+
+  it('shows the synced photo with a cache busting hash', () => {
+    const el = renderAbout({ ...profile, photo: { file: 'profile.jpg', hash: 'abcdef123456' } })!
+    expect(el.querySelector('img')?.getAttribute('src')).toBe('./profile.jpg?v=abcdef123456')
+    expect(renderAbout({ ...profile, photo: null })!.querySelector('img')).toBeNull()
+  })
+
+  it('refuses remote or tricky local images', () => {
+    for (const p of ['https://evil.com/x.jpg', '../x.jpg', 'javascript:x', './x.html', '//evil.com/x.jpg'])
+      expect(() => localImage(p, 'x')).toThrow()
+  })
+
+  it('renders education', () => {
+    const el = renderEducation(profile)!
+    expect(el.textContent).toContain('Universidade Federal')
+    expect(el.textContent).toContain('2015 a 2019')
+  })
+
+  it('renders projects with technology names and safe links only', () => {
+    const el = renderProjects(
+      [
+        { name: 'A', summary: 's', technologies: ['ts'], url: 'https://a.com' },
+        { name: 'B', summary: 's', technologies: [], url: 'javascript:alert(1)' as string },
+      ],
+      [{ id: 'ts', name: 'TypeScript', group: 'web', links: [] }],
+    )!
+    expect(el.textContent).toContain('TypeScript')
+    const hrefs = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    expect(hrefs).toEqual(['https://a.com/'])
+  })
+
+  it('renders a download link for the resume', () => {
+    const el = renderResume(profile, { href: '/curriculo.pdf', filename: 'Curriculo.pdf' })
+    const a = el.querySelector('a[download]')!
+    expect(a.getAttribute('href')).toBe('/curriculo.pdf')
+    expect(a.getAttribute('download')).toBe('Curriculo.pdf')
+  })
+})

@@ -1,14 +1,239 @@
 {
-  "name": "Tullio Rohers Rauber",
-  "headline": "",
-  "about": "",
-  "location": "",
+  "name": "Tullio Rauber",
+  "headline": "TypeScript • React • Node.js • React Native • Python • C# •Javascript",
+  "about": "Hello! I'm a hard-working full stack developer with extensive experience in web development. My solid technical skills in HTML, CSS and JavaScript (React and React Native), Typescript allow me to create attractive and responsive designs for a variety of projects, meeting the needs of end users.\n\nI'm committed to learning and improving my skills, and I'm always looking for opportunities to expand my knowledge, both in new technologies and development best practices. Since I started working at Tech in October 2021, I have consistently performed and received promotions and recognition due to my hard work and dedication to the company.\n\nI am excited to be part of a dynamic and collaborative development team, and look forward to continuing to grow and excel as a talented professional in my field. Please feel free to contact me if you would like to know more about my web development skills and experience.",
+  "location": "Santa Cruz do Sul, Rio Grande do Sul, Brazil",
   "linkedinUrl": "https://www.linkedin.com/in/tulliorrauber/",
-  "photo": null,
-  "experience": [],
-  "education": [],
-  "certifications": [],
+  "photo": {
+    "file": "profile.png",
+    "hash": "88459c5d06aa"
+  },
+  "experience": [
+    {
+      "title": "Desenvolvedor Full Stack Pleno",
+      "company": "Data4Company",
+      "companyUrl": "https://www.linkedin.com/company/data-4-company/",
+      "location": "Santa Cruz do Sul, Rio Grande do Sul, Brazil",
+      "employmentType": "Full-time",
+      "start": {
+        "year": 2025,
+        "month": 9
+      },
+      "end": null,
+      "current": true,
+      "description": "Atuo no desenvolvimento de soluções focadas em ETL de dados financeiros para BPOs financeiros, garantindo a integridade, automação e eficiência dos processos de tratamento de grandes volumes de dados. Trabalho no desenvolvimento e sustentação de sistemas e microserviços que suportam operações críticas, contribuindo para a evolução da arquitetura e melhoria contínua das rotinas de integração e processamento de informações.\n\nTecnologias e ferramentas utilizadas:\nLinguagens e frameworks: React.js, C# dotnet 9, Python, PHP (microserviços)\nInfraestrutura e dados: Redis (filas), Azure SQL Database, Azure Storage e demais serviços Azure\nOutros: Ferramentas e recursos da Azure para monitoramento, integração e deploy contínuo",
+      "skills": []
+    },
+    {
+      "title": "Desenvolvedor Front-End Pleno",
+      "company": "IMPLY",
+      "companyUrl": "https://www.linkedin.com/company/implytecnologia/",
+      "location": "Santa Cruz do Sul, Rio Grande do Sul, Brazil",
+      "employmentType": "Full-time",
+      "start": {
+        "year": 2023,
+        "month": 11
+      },
+      "end": {
+        "year": 2025,
+        "month": 9
+      },
+      "current": false,
+      "description": "Atuo ativamente na criação, manutenção e evolução de sistemas para venda de ingressos através do e-commerce Eleventickets (eleventickets.com). Sou responsável pelo desenvolvimento de novas funcionalidades e pela sustentação do portal administrativo, além de contribuir para outros produtos que compõem o ecossistema de venda de ingressos para eventos de todos os tipos em todo o país.\n\nPrincipais realizações:\nReescrita completa do e-commerce: Liderando a equipe de front-end, reestruturei e reescrevi do zero o e-commerce da empresa, resultando em uma plataforma mais robusta, escalável e eficiente. O novo front-end já foi testado e gerou mais de R$ 3 milhões em faturamento.\n\nRedução de custos: Eliminei a necessidade de contratação de terceirizados para integrações de analytics e pixels, implementando soluções internas que otimizaram processos e reduziram gastos operacionais.\n\nTecnologias e ferramentas utilizadas:\nFront-end: Vue2, Vue3, Pinia, Nuxt.js, Vuetify, Vuex, React.js, JavaScript Vanilla, CSS\nFerramentas: Bitbucket, i18n, Gulp\nIntegrações: GA4 (Google Analytics 4), Pixel (Meta), Protect Group",
+      "skills": []
+    },
+    {
+      "title": "Desenvolvedor Full-Stack Pleno",
+      "company": "AWRIGHT",
+      "companyUrl": "https://www.linkedin.com/company/awright/",
+      "location": "Santa Cruz do Sul, Rio Grande do Sul, Brazil",
+      "employmentType": "Contract",
+      "start": {
+        "year": 2023,
+        "month": 8
+      },
+      "end": {
+        "year": 2023,
+        "month": 11
+      },
+      "current": false,
+      "description": "Atuação de ponta a ponta no desenvolvimento de produtos sob demanda, criando sites e sistemas personalizados para clientes externos. Utilizo TypeScript para a criação de interfaces no front-end e C# para o desenvolvimento de APIs RESTful no back-end, garantindo soluções robustas e escaláveis.\n\nPrincipais realizações:\nMVP de gerenciador de mega projetos: Lideramos a construção do MVP de um sistema de gerenciamento de mega projetos para a CMPC, uma empresa líder no setor de celulose. Em apenas 3 meses, entregamos uma solução completa que incluía:\n• Gerenciamento de usuários por cargo.\n• Controle de contas a pagar e receber.\n• Gerenciamento de KPIs (Key Performance Indicators).\n• Conformidade com as diretrizes da ISO 50001.\n\nTecnologias e ferramentas utilizadas:\nFront-end: TypeScript, React, Hooks, Context API, Tailwind\nBack-end: C#, ASP.NET Core, SQL Server\nMetodologias: Trabalho em equipe ágil (Scrum/Kanban)\nFerramentas: Azure DevOps, Docker\nIntegrações: Plataformas Microsoft (Microsoft 365, Teams)",
+      "skills": []
+    },
+    {
+      "title": "Junior software developer",
+      "company": "MK Solutions",
+      "companyUrl": "https://www.linkedin.com/company/mksolutionssoftware/",
+      "location": "Remote",
+      "employmentType": "Full-time",
+      "start": {
+        "year": 2022,
+        "month": 7
+      },
+      "end": {
+        "year": 2023,
+        "month": 8
+      },
+      "current": false,
+      "description": "Active participation in the production and correction of an MVP-phase ERP using React.js library and TypeScript language, carrying out the use of the following stacks:\n• Agile teamwork (Scrum/Kanban)\n• API consumption and integration\n• Jira\n• Figma\n• Component-based architecture\n• Redux\n• Gitlab/Github\n• React-Hooks\n• Clean-code\n• Docker\n• NextJS\n• Tailwind\n• Radix",
+      "skills": []
+    },
+    {
+      "title": "Computer Support Analyst",
+      "company": "MK Solutions",
+      "companyUrl": "https://www.linkedin.com/company/mksolutionssoftware/",
+      "location": "Santa Cruz do Sul, Rio Grande do Sul, Brazil",
+      "employmentType": "Full-time",
+      "start": {
+        "year": 2021,
+        "month": 10
+      },
+      "end": {
+        "year": 2022,
+        "month": 7
+      },
+      "current": false,
+      "description": "Provided technical support via chat, performing remote access to troubleshoot client system and infrastructure configurations. Additionally, installed ERP and Radius on clients' servers, requiring the use of the following stacks:\n• Linux server (Ubuntu)\n• Radius\n• Concentrators (Mikrotik, Huawei, Juniper, Cisco)\n• SSH\n• HTTP/HTTPS\n• DNS\n• SSL certificate\n• Jenkinks\n• PostgresSQL\n• Java\n• Curl\n• Apache Tomcat\n• Virtualizers (Proxmox / VMWare)",
+      "skills": []
+    }
+  ],
+  "education": [
+    {
+      "school": "UNOPAR - Universidade Norte do Paraná",
+      "schoolUrl": "https://www.linkedin.com/company/678349/",
+      "degree": "Bacharelado em Engenharia",
+      "field": "Computer Software Engineering",
+      "start": {
+        "year": 2023,
+        "month": 1
+      },
+      "end": {
+        "year": 2026,
+        "month": 8
+      },
+      "description": ""
+    },
+    {
+      "school": "SENAI/RS",
+      "schoolUrl": "https://www.linkedin.com/company/1126278/",
+      "degree": "Technical Education",
+      "field": "Computer Programming",
+      "start": {
+        "year": 2021,
+        "month": 3
+      },
+      "end": {
+        "year": 2022,
+        "month": 9
+      },
+      "description": "1100 hours"
+    },
+    {
+      "school": "Ernesto Alves de Oliveira",
+      "schoolUrl": null,
+      "degree": "",
+      "field": "High school",
+      "start": {
+        "year": 2008,
+        "month": null
+      },
+      "end": {
+        "year": 2017,
+        "month": null
+      },
+      "description": ""
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Estrutura de Dados e Algoritmos",
+      "issuer": "Hubla",
+      "issued": "Aug 2026",
+      "url": null
+    },
+    {
+      "name": "JavaScript Essentials 1 (JSE)",
+      "issuer": "Cisco Networking Academy",
+      "issued": "Aug 2022",
+      "url": "https://edube.org/learn/netacad-resources-javascript-essentials-1-0-eng/javascript-essentials-faq-4"
+    },
+    {
+      "name": "React Js do zero ao avançado na pratica",
+      "issuer": "Udemy",
+      "issued": "Aug 2022",
+      "url": null
+    },
+    {
+      "name": "React: Abstraindo seu CSS com Styled Components",
+      "issuer": "Alura",
+      "issued": "Aug 2022",
+      "url": "https://cursos.alura.com.br/certificate/7d37b4bf-e0ec-48ef-9ab8-83a759c6bbae"
+    },
+    {
+      "name": "React: Escrevendo com TypeScript",
+      "issuer": "Alura",
+      "issued": "Aug 2022",
+      "url": "https://cursos.alura.com.br/certificate/50255bb3-ae53-40ef-95e0-8794c29afbec"
+    },
+    {
+      "name": "ReactJS",
+      "issuer": "Coodesh",
+      "issued": "Aug 2022",
+      "url": "https://coodesh.com/share/certificate/8038f380-23a7-11ed-9234-3b1fc03df0a5"
+    },
+    {
+      "name": "Trilha Fundamentar - Discover",
+      "issuer": "Rocketseat",
+      "issued": "Jul 2022",
+      "url": null
+    },
+    {
+      "name": "Python & MySQL",
+      "issuer": "Udemy",
+      "issued": "Jul 2021",
+      "url": "https://www.udemy.com/certificate/UC-b003cd21-1914-4ac2-b551-276d856e7ebb/"
+    },
+    {
+      "name": "Web Design: Construa Sites com PHP, HTML, CSS e JavaScript",
+      "issuer": "Udemy",
+      "issued": "Jul 2021",
+      "url": "https://www.udemy.com/certificate/UC-2cb4cd7c-fe9e-4366-b27a-2645975cb79a/"
+    }
+  ],
   "languages": [],
-  "skills": [],
-  "syncedAt": null
+  "skills": [
+    "Algoritmos",
+    "Estruturas de dados",
+    "PHP",
+    "Análise de dados",
+    "Nuxt.js",
+    "Vuex",
+    "Bitbucket",
+    "Vue.js",
+    "ASP.NET Core",
+    "C#",
+    ".NET Framework",
+    "Azure DevOps",
+    "TypeScript",
+    "React Native",
+    "React.js",
+    "React Hooks",
+    "Redux.js",
+    "Python",
+    "CSS",
+    "Scrum",
+    "GitLab",
+    "WebDriver Selenium",
+    "Sistemas de gestão de segurança",
+    "Servidor Linux",
+    "PostgreSQL",
+    "Jenkins",
+    "Apache Tomcat",
+    "HTTP (Hypertext Transfer Protocol)",
+    "HTTPS",
+    "Solução de problemas técnicos",
+    "JavaScript",
+    "Desenvolvimento web"
+  ],
+  "syncedAt": "2026-12-09T20:49:41.416Z"
 }

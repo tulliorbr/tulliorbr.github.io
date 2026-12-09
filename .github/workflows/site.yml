@@ -83,6 +83,8 @@ jobs:
 
   deploy:
     needs: build
+    # The skipped sync job (on push) would otherwise skip this job too.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

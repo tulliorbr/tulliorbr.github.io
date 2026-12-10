@@ -23,6 +23,11 @@
     {"id": "r3f", "name": "React Three Fiber", "group": "Front-end", "links": ["react"]},
     {"id": "storybook", "name": "Storybook", "group": "Front-end", "links": ["react"]},
     {"id": "electron", "name": "Electron", "group": "Front-end", "links": ["typescript"]},
+    {"id": "vuex", "name": "Vuex", "group": "Front-end", "links": ["vue"]},
+    {"id": "konva", "name": "Konva", "group": "Front-end", "links": ["vue"], "note": {"pt": "Mapa de assentos interativo", "en": "Interactive seating map"}},
+    {"id": "chart.js", "name": "Chart.js", "group": "Front-end", "links": ["vue"]},
+    {"id": "sass", "name": "Sass", "group": "Front-end", "links": ["html-css"]},
+    {"id": "i18n", "name": {"pt": "Internacionalização (i18n)", "en": "Internationalization (i18n)"}, "group": "Front-end", "links": ["vue"]},
     {"id": "node.js", "name": "Node.js", "group": "Back-end", "links": ["nestjs", "express", "prisma", "redis"]},
     {"id": "nestjs", "name": "NestJS", "group": "Back-end", "links": ["prisma", "postgresql"]},
     {"id": "express", "name": "Express", "group": "Back-end", "links": []},
@@ -47,6 +52,7 @@
     {"id": "git", "name": "Git", "group": {"pt": "Cloud e DevOps", "en": "Cloud & DevOps"}, "links": []},
     {"id": "linux", "name": "Linux", "group": {"pt": "Cloud e DevOps", "en": "Cloud & DevOps"}, "links": []},
     {"id": "firebase", "name": "Firebase", "group": {"pt": "Cloud e DevOps", "en": "Cloud & DevOps"}, "links": ["gcp"], "note": {"pt": "Autenticação e hosting", "en": "Authentication and hosting"}},
+    {"id": "bitbucket", "name": "Bitbucket Pipelines", "group": {"pt": "Cloud e DevOps", "en": "Cloud & DevOps"}, "links": ["git"]},
     {"id": "llms", "name": "LLMs", "group": {"pt": "Inteligência artificial", "en": "Artificial intelligence"}, "links": ["openai", "claude", "prompt", "agents"], "note": {"pt": "IA generativa aplicada a produtos de verdade", "en": "Generative AI applied to real products"}},
     {"id": "openai", "name": "OpenAI", "group": {"pt": "Inteligência artificial", "en": "Artificial intelligence"}, "links": ["typescript"]},
     {"id": "claude", "name": "Claude", "group": {"pt": "Inteligência artificial", "en": "Artificial intelligence"}, "links": ["typescript"]},
@@ -58,6 +64,8 @@
     {"id": "vitest", "name": "Vitest", "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": []},
     {"id": "scrum", "name": {"pt": "Scrum e Kanban", "en": "Scrum & Kanban"}, "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": ["azure-devops"]},
     {"id": "figma", "name": "Figma", "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": ["react"]},
-    {"id": "playwright", "name": "Playwright", "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": ["vitest"]}
+    {"id": "playwright", "name": "Playwright", "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": ["vitest"]},
+    {"id": "ga4", "name": "Google Analytics 4", "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": ["vue"], "note": {"pt": "Analytics e pixels feitos em casa", "en": "In-house analytics and pixels"}},
+    {"id": "cypress", "name": "Cypress", "group": {"pt": "Qualidade e processo", "en": "Quality & process"}, "links": ["vitest"]}
   ]
 }

@@ -1,6 +1,42 @@
 {
   "projects": [
     {
+      "name": "ElevenTickets",
+      "year": 2025,
+      "summary": {
+        "pt": "Plataforma de venda de ingressos para eventos em todo o Brasil. Liderei o front-end e reescrevi o e-commerce do zero, que já faturou mais de R$ 3 milhões.",
+        "en": "A ticketing platform for events all over Brazil. I led the front-end and rewrote the e-commerce from scratch, which has already generated more than R$ 3 million in sales."
+      },
+      "description": {
+        "pt": "Projeto profissional na IMPLY, com dois front-ends. O e-commerce, reescrito em Vue 3 com TypeScript e Vite, tem busca e categorias, eventos perto de você, mapa de assentos interativo desenhado com Konva, carrinho, checkout com cupom de desconto e seguro de ingresso, login social, área do cliente e três idiomas. Também trouxe para dentro de casa as integrações de Google Analytics 4 e Meta Pixel, o que eliminou a contratação de terceiros para isso. O painel administrativo, em Vue 2 com Vuetify, é onde produtores e afiliados gerenciam eventos, vendas, financeiro, carteira digital, check-in, pontos de venda, marketing e relatórios com gráficos. Os dois têm testes com Cypress e deploy por Bitbucket Pipelines.",
+        "en": "A professional project at IMPLY, made of two front-ends. The e-commerce, rewritten in Vue 3 with TypeScript and Vite, has search and categories, events near you, an interactive seating map drawn with Konva, a cart, checkout with discount coupons and ticket insurance, social login, a customer area and three languages. I also brought the Google Analytics 4 and Meta Pixel integrations in-house, which removed the need to hire contractors for them. The admin panel, in Vue 2 with Vuetify, is where producers and affiliates manage events, sales, finances, a digital wallet, check-in, points of sale, marketing and chart-based reports. Both have Cypress tests and deploy through Bitbucket Pipelines."
+      },
+      "links": [
+        {
+          "label": "eleventickets.com",
+          "url": "https://eleventickets.com"
+        }
+      ],
+      "images": [],
+      "technologies": [
+        "vue",
+        "typescript",
+        "javascript",
+        "vite",
+        "pinia",
+        "vuex",
+        "vuetify",
+        "konva",
+        "chart.js",
+        "i18n",
+        "sass",
+        "ga4",
+        "vitest",
+        "cypress",
+        "bitbucket"
+      ]
+    },
+    {
       "name": "Psycat",
       "year": 2026,
       "summary": {

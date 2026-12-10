@@ -1,5 +1,6 @@
 node_modules
 dist
 public/curriculo.pdf
+public/resume.pdf
 .env
 *.log

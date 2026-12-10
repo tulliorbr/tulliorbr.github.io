@@ -2,11 +2,13 @@
 
 Site estático (Vite + TypeScript + three.js) com:
 
-* **Frase de impacto** e o **Mochi**, um Shih Tzu 3D procedural que segue o mouse, pisca, abana o rabo, fica curioso, dorme se você some e dá *zoomies* (clique nele várias vezes ou digite `auau`).
+* **Português e inglês** em tudo: botão PT / EN no topo, `?lang=en` no link, e escolha automática pelo idioma do navegador.
+* **Frase de impacto** e o **Froid**, um Shih Tzu 3D tosadinho que segue o mouse, pisca, abana o rabo, fica curioso, dorme se você some e dá *zoomies* (clique nele várias vezes ou digite `auau` / `woof`).
+* **Easter egg**: digite `froid`, dê dois cliques no mascote ou clique na patinha do rodapé para abrir a ficha secreta do Froid.
 * **Trajetória, formação, certificações, idiomas e foto** vindos do LinkedIn, sincronizados automaticamente.
 * **Tecnologias** como uma rede neural interativa: passe o mouse para disparar sinapses, clique para fixar, arraste para girar.
 * **Projetos** e **tecnologias** editados manualmente.
-* **Currículo em PDF** gerado a cada build a partir dos mesmos dados do LinkedIn.
+* **Currículo em PDF** gerado a cada build a partir dos mesmos dados do LinkedIn: `curriculo.pdf` (PT) e `resume.pdf` (EN).
 
 ## Como o LinkedIn é lido
 
@@ -20,7 +22,8 @@ Fluxo (`.github/workflows/site.yml`):
 1. Chama o Apify, normaliza e valida os dados (zod), remove travessões, descarta URLs inseguras.
 2. Se a leitura vier quebrada (sem nome, sem experiências quando antes havia, erro HTTP), **nada é sobrescrito** e o job falha (você recebe e-mail do GitHub).
 3. Se algo mudou, commita `data/linkedin.json` (e a foto) e publica.
-4. O build regenera `curriculo.pdf` e publica no GitHub Pages.
+4. Lista no log os textos novos do LinkedIn que ainda não têm tradução (`npm run i18n`).
+5. O build regenera os dois PDFs e publica no GitHub Pages.
 
 ## Configuração (uma vez)
 
@@ -33,11 +36,23 @@ Fluxo (`.github/workflows/site.yml`):
 
 | Arquivo | O que é |
 | --- | --- |
-| `content/site.json` | frase de impacto, palavra destacada, intro, nome do mascote, e-mail, links |
+| `content/site.json` | frase de impacto, palavra destacada, intro, e-mail, links e a ficha do Froid (`pet`) |
 | `content/technologies.json` | neurônios: `id`, `name`, `group` (cor), `links` (sinapses com outras tecnologias), `note` |
-| `content/projects.json` | projetos: `name`, `year`, `summary`, `description`, `url`, `repo`, `technologies` (ids) |
+| `content/projects.json` | projetos: `name`, `year`, `summary`, `description`, `links` (`label` + `url`), `images`, `technologies` (ids) |
+| `content/linkedin-i18n.json` | traduções dos textos que vêm do LinkedIn (veja abaixo) |
 
+Todo texto manual aceita uma string (igual nos dois idiomas) ou `{ "pt": "...", "en": "..." }`.
 Os testes recusam ids inexistentes, links que não sejam `https`, e travessões.
+
+**Fotos dos projetos:** coloque os arquivos em `public/projects/` (`.jpg`, `.png` ou `.webp`) e liste em `images` do projeto:
+`{ "file": "projects/psycat-agenda.png", "alt": { "pt": "Agenda do Psycat", "en": "Psycat calendar" } }`. Elas aparecem numa faixa deslizante quando o projeto é aberto.
+
+**Foto do Froid:** fica em `public/froid.jpeg` (aceita `.jpg`, `.jpeg` ou `.png`) e é apontada por `"photo"` em `content/site.json`.
+
+**Traduções do LinkedIn:** o LinkedIn entrega cada texto em um idioma só. Em `content/linkedin-i18n.json`,
+cada item de `pairs` é `{ "pt": "...", "en": "..." }`: se o texto do LinkedIn for igual a qualquer um dos lados,
+o site mostra o lado do idioma escolhido. `keep` lista textos iguais nos dois idiomas (nomes de tecnologias).
+Quando você edita algo no LinkedIn, o texto novo aparece como está até ganhar um par; `npm run i18n` lista o que falta.
 
 ## Comandos
 
@@ -46,7 +61,8 @@ npm install
 npm run dev        # gera o PDF e abre o site local
 npm test           # testes (lógica, segurança, conteúdo, PDF, DOM)
 npm run sync       # precisa de APIFY_TOKEN no ambiente; use -- --force para aceitar perfil sem experiências
-npm run build      # gera dist/ com o PDF
+npm run build      # gera dist/ com os PDFs
+npm run i18n       # textos do LinkedIn sem tradução
 npm run knip       # garante que não há código morto
 ```
 

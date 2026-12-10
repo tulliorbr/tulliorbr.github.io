@@ -1,14 +1,40 @@
 {
-  "phrase": "Dados não falam sozinhos. Eu dou voz a eles.",
-  "phraseHighlight": "voz",
-  "intro": "Engenharia, dados e uma obsessão saudável por detalhes. Role para conhecer minha trajetória, ou fique por aqui brincando com o Mochi.",
-  "mascotName": "Mochi",
+  "phrase": {
+    "pt": "Do clique ao banco de dados, eu construo o caminho inteiro.",
+    "en": "From the first click to the database, I build the whole path."
+  },
+  "phraseHighlight": { "pt": "inteiro", "en": "whole" },
+  "intro": {
+    "pt": "Desenvolvedor full stack apaixonado por interfaces bem cuidadas, APIs sólidas e uma pitada de IA. Role para conhecer minha trajetória, ou fique por aqui brincando com o Froid.",
+    "en": "Full stack developer who loves polished interfaces, solid APIs and a pinch of AI. Scroll to see my journey, or stay a while and play with Froid."
+  },
   "email": null,
   "linkedinUrl": "https://www.linkedin.com/in/tulliorrauber/",
   "links": [
-    {
-      "label": "LinkedIn",
-      "url": "https://www.linkedin.com/in/tulliorrauber/"
-    }
-  ]
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/tulliorrauber/" },
+    { "label": "GitHub", "url": "https://github.com/tulliorbr" }
+  ],
+  "pet": {
+    "name": "Froid",
+    "breed": "Shih Tzu",
+    "photo": "froid.jpeg",
+    "bio": {
+      "pt": "Este é o Froid, meu cachorro e a inspiração para o mascote deste site. Ele aprova cada deploy com uma soneca e garante que nenhum carinho fique para depois.",
+      "en": "This is Froid, my dog and the inspiration for this site's mascot. He approves every deploy with a nap and makes sure no belly rub is ever left for later."
+    },
+    "facts": [
+      {
+        "label": { "pt": "Cargo", "en": "Role" },
+        "value": { "pt": "Diretor de fofura e QA de cochilos", "en": "Chief of cuteness and nap QA" }
+      },
+      {
+        "label": { "pt": "Visual", "en": "Look" },
+        "value": { "pt": "Dourado e branco, sempre tosadinho", "en": "Gold and white, always freshly groomed" }
+      },
+      {
+        "label": { "pt": "Superpoder", "en": "Superpower" },
+        "value": { "pt": "Ouvir um pacote de petisco a três cômodos de distância", "en": "Hearing a treat bag from three rooms away" }
+      }
+    ]
+  }
 }

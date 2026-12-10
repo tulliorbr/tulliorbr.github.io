@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import fixture from './fixtures/apify-profile.json'
 import { normalizeApifyProfile } from '../src/lib/linkedin/normalize'
 import { h, link } from '../src/ui/dom'
-import { renderAbout, renderExperience, renderEducation, renderProjects, renderResume } from '../src/ui/sections'
+import { renderAbout, renderExperience, renderEducation, renderProjects, renderResume, renderTechList } from '../src/ui/sections'
 import { localImage } from '../src/ui/dom'
+import { UI } from '../src/i18n/ui'
+
+const t = UI.pt
 
 const XSS = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>'
 const { profile } = normalizeApifyProfile(fixture[0], 'https://www.linkedin.com/in/tulliorrauber/')
@@ -34,7 +37,7 @@ describe('dom helpers', () => {
 
 describe('sections', () => {
   it('renders experience grouped by company as a timeline without cards', () => {
-    const el = renderExperience(profile)!
+    const el = renderExperience(profile, t)!
     expect(el.textContent).toContain('Data4Company')
     expect(el.textContent).toContain('Engenheiro de Dados')
     expect(el.textContent).toContain('jan 2024 até hoje')
@@ -44,21 +47,21 @@ describe('sections', () => {
 
   it('escapes hostile scraped content', () => {
     const hostile = { ...profile, experience: [{ ...profile.experience[0]!, title: XSS, description: XSS }] }
-    const el = renderExperience(hostile)!
+    const el = renderExperience(hostile, t)!
     expect(el.querySelector('img,script')).toBeNull()
     expect(el.textContent).toContain('onerror')
   })
 
   it('hides empty sections', () => {
-    expect(renderExperience({ ...profile, experience: [] })).toBeNull()
-    expect(renderEducation({ ...profile, education: [], certifications: [], languages: [] })).toBeNull()
-    expect(renderProjects([], [])).toBeNull()
+    expect(renderExperience({ ...profile, experience: [] }, t)).toBeNull()
+    expect(renderEducation({ ...profile, education: [], certifications: [], languages: [] }, t)).toBeNull()
+    expect(renderProjects([], [], t)).toBeNull()
   })
 
   it('shows the synced photo with a cache busting hash', () => {
-    const el = renderAbout({ ...profile, photo: { file: 'profile.jpg', hash: 'abcdef123456' } })!
+    const el = renderAbout({ ...profile, photo: { file: 'profile.jpg', hash: 'abcdef123456' } }, t)!
     expect(el.querySelector('img')?.getAttribute('src')).toBe('./profile.jpg?v=abcdef123456')
-    expect(renderAbout({ ...profile, photo: null })!.querySelector('img')).toBeNull()
+    expect(renderAbout({ ...profile, photo: null }, t)!.querySelector('img')).toBeNull()
   })
 
   it('refuses remote or tricky local images', () => {
@@ -67,7 +70,7 @@ describe('sections', () => {
   })
 
   it('renders education', () => {
-    const el = renderEducation(profile)!
+    const el = renderEducation(profile, t)!
     expect(el.textContent).toContain('Universidade Federal')
     expect(el.textContent).toContain('2015 a 2019')
   })
@@ -75,20 +78,66 @@ describe('sections', () => {
   it('renders projects with technology names and safe links only', () => {
     const el = renderProjects(
       [
-        { name: 'A', summary: 's', technologies: ['ts'], url: 'https://a.com' },
-        { name: 'B', summary: 's', technologies: [], url: 'javascript:alert(1)' as string },
+        {
+          name: 'A', summary: 's', technologies: ['ts'], images: [],
+          links: [{ label: 'Site', url: 'https://a.com' }, { label: 'App', url: 'https://app.a.com' }],
+        },
+        { name: 'B', summary: 's', technologies: [], images: [], links: [{ label: 'x', url: 'javascript:alert(1)' as string }] },
       ],
       [{ id: 'ts', name: 'TypeScript', group: 'web', links: [] }],
+      t,
     )!
     expect(el.textContent).toContain('TypeScript')
     const hrefs = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(['https://a.com/'])
+    expect(hrefs).toEqual(['https://a.com/', 'https://app.a.com/'])
+    expect(el.textContent).toContain('App')
+  })
+
+  it('shows project screenshots from public/projects only', () => {
+    const el = renderProjects(
+      [{ name: 'A', summary: 's', technologies: [], links: [], images: [{ file: 'projects/a-home.png', alt: 'Tela inicial' }] }],
+      [],
+      t,
+    )!
+    const img = el.querySelector('img')!
+    expect(img.getAttribute('src')).toBe('./projects/a-home.png')
+    expect(img.getAttribute('alt')).toBe('Tela inicial')
+    for (const p of ['./projects/../x.png', './a/b/c.png', './projects//x.png'])
+      expect(() => localImage(p, 'x')).toThrow()
+  })
+
+  it('speaks English when asked', () => {
+    const el = renderExperience(profile, UI.en)!
+    expect(el.textContent).toContain('Journey')
+    expect(el.textContent).toContain('Jan 2024 to present')
+    expect(renderResume(profile, { href: './resume.pdf', filename: 'Resume.pdf' }, UI.en).textContent).toContain('Download resume')
   })
 
   it('renders a download link for the resume', () => {
-    const el = renderResume(profile, { href: '/curriculo.pdf', filename: 'Curriculo.pdf' })
+    const el = renderResume(profile, { href: '/curriculo.pdf', filename: 'Curriculo.pdf' }, t)
     const a = el.querySelector('a[download]')!
     expect(a.getAttribute('href')).toBe('/curriculo.pdf')
     expect(a.getAttribute('download')).toBe('Curriculo.pdf')
+  })
+
+  it('lists every technology grouped, as an easy alternative to the neural view', () => {
+    const techs = [
+      { id: 'ts', name: 'TypeScript', group: 'Linguagens', links: [], note: 'Do front ao back' },
+      { id: 'react', name: 'React', group: 'Front-end', links: [] },
+      { id: 'py', name: 'Python', group: 'Linguagens', links: [] },
+    ]
+    const el = renderTechList(techs, [{ name: 'App', summary: 's', technologies: ['react'], links: [], images: [] }], t)
+    const groups = [...el.querySelectorAll('[data-group]')]
+    expect(groups.map((g) => g.querySelector('h3')?.textContent)).toEqual(['Linguagens', 'Front-end'])
+    expect(groups[0]!.querySelectorAll('li').length).toBe(2)
+    expect(el.textContent).toContain('Do front ao back')
+    expect(el.textContent).toContain('App')
+    expect(el.textContent).toContain('3')
+    expect(el.querySelector('.card')).toBeNull()
+  })
+
+  it('escapes technology names in the list', () => {
+    const el = renderTechList([{ id: 'x', name: XSS, group: 'g', links: [] }], [], t)
+    expect(el.querySelector('img,script')).toBeNull()
   })
 })

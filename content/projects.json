@@ -1,17 +1,84 @@
 {
   "projects": [
     {
-      "name": "Projeto exemplo um",
+      "name": "Psycat",
       "year": 2026,
-      "summary": "Substitua este texto em content/projects.json pelo resumo do seu projeto.",
-      "description": "Conte o problema, o que você construiu e qual foi o impacto. Uma ou duas frases bastam.",
-      "technologies": ["python", "airflow", "aws"]
+      "summary": {
+        "pt": "Sistema completo de gestão para consultórios de psicologia, com agenda, prontuário, financeiro e um assistente com IA.",
+        "en": "A complete management system for psychology practices, with scheduling, clinical records, finances and an AI assistant."
+      },
+      "description": {
+        "pt": "Um monorepo com o app (telas e API em Next.js), a landing de planos com assinatura pelo Stripe, um worker que envia lembretes e cobranças pelo WhatsApp, uma versão desktop em Electron e um design system próprio. A agenda sincroniza com o Google Agenda, o prontuário guarda evoluções e documentos, e a auditoria segue a LGPD. Os dados de cada consultório ficam isolados por Row Level Security no PostgreSQL. O assistente usa o Claude, e a transcrição de voz roda com Whisper direto no navegador, então o áudio nunca sai do aparelho. Tudo hospedado no Google Cloud em São Paulo, com Cloud Run, Firebase Hosting, jobs no Cloud Scheduler e backups diários.",
+        "en": "A monorepo with the app (screens and API in Next.js), the pricing landing page with Stripe subscriptions, a worker that sends reminders and payment requests over WhatsApp, an Electron desktop shell and its own design system. The calendar syncs with Google Calendar, clinical records keep progress notes and documents, and auditing follows Brazil's LGPD privacy law. Each practice's data is isolated with Row Level Security in PostgreSQL. The assistant runs on Claude, and speech is transcribed with Whisper right in the browser, so audio never leaves the device. Everything is hosted on Google Cloud in São Paulo, with Cloud Run, Firebase Hosting, Cloud Scheduler jobs and daily backups."
+      },
+      "links": [
+        {
+          "label": "psycat.online",
+          "url": "https://psycat.online"
+        },
+        {
+          "label": "app.psycat.online",
+          "url": "https://app.psycat.online"
+        }
+      ],
+      "images": [],
+      "technologies": [
+        "typescript",
+        "next.js",
+        "react",
+        "tailwind",
+        "tanstack-query",
+        "node.js",
+        "prisma",
+        "postgresql",
+        "neon",
+        "zod",
+        "firebase",
+        "stripe",
+        "whatsapp",
+        "claude",
+        "mcp",
+        "transformers.js",
+        "gcp",
+        "docker",
+        "electron",
+        "vitest",
+        "playwright"
+      ]
     },
     {
-      "name": "Projeto exemplo dois",
-      "year": 2025,
-      "summary": "Outro projeto de exemplo, com link para o repositório.",
-      "technologies": ["typescript", "react", "node.js"]
+      "name": {
+        "pt": "Landing page Blanka Finoketti",
+        "en": "Blanka Finoketti landing page"
+      },
+      "year": 2026,
+      "summary": {
+        "pt": "Landing page de uma psicóloga, com cenas 3D leves, animações suaves e SEO pensado para buscadores e assistentes de IA.",
+        "en": "Landing page for a psychologist, with lightweight 3D scenes, smooth animations and SEO built for search engines and AI assistants."
+      },
+      "description": {
+        "pt": "Feita em React 19 com Vite, Tailwind CSS 4, Motion e React Three Fiber. O HTML é pré-renderizado no build, e um plugin próprio gera meta tags, Open Graph, dados estruturados em JSON-LD, sitemap, robots.txt e llms.txt. O 3D carrega em segundo plano e se adapta ao aparelho: cena completa no desktop, versão leve no celular e uma forma animada em CSS quando não há WebGL ou o movimento reduzido está ativo. Tem catálogo de componentes no Storybook, testes com Vitest, testes de ponta a ponta com Playwright e axe para acessibilidade, e consentimento de cookies conforme a LGPD com Google Tag Manager.",
+        "en": "Built with React 19, Vite, Tailwind CSS 4, Motion and React Three Fiber. The HTML is prerendered at build time, and a custom plugin generates meta tags, Open Graph, JSON-LD structured data, sitemap, robots.txt and llms.txt. The 3D loads in the background and adapts to the device: the full scene on desktop, a light version on phones and an animated CSS shape when there is no WebGL or reduced motion is on. It has a Storybook component catalog, Vitest unit tests, end to end tests with Playwright and axe for accessibility, and LGPD compliant cookie consent with Google Tag Manager."
+      },
+      "links": [
+        {
+          "label": "blankapsico.com",
+          "url": "https://blankapsico.com"
+        }
+      ],
+      "images": [],
+      "technologies": [
+        "typescript",
+        "react",
+        "vite",
+        "tailwind",
+        "motion",
+        "three.js",
+        "r3f",
+        "storybook",
+        "vitest",
+        "playwright"
+      ]
     }
   ]
 }

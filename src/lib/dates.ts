@@ -1,10 +1,19 @@
+import type { Lang } from './i18n'
+
 export type YearMonth = { year: number; month: number | null }
 
 const MONTHS: Record<string, number> = {
   jan: 1, feb: 2, fev: 2, mar: 3, apr: 4, abr: 4, may: 5, mai: 5, jun: 6,
   jul: 7, aug: 8, ago: 8, sep: 9, set: 9, oct: 10, out: 10, nov: 11, dec: 12, dez: 12,
 }
-const PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+const NAMES: Record<Lang, string[]> = {
+  pt: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}
+const WORDS: Record<Lang, { to: string; now: string }> = {
+  pt: { to: 'a', now: 'até hoje' },
+  en: { to: 'to', now: 'present' },
+}
 const PRESENT = /^(present|presente|o momento|atual|atualmente|hoje|now|current)$/i
 
 function month(v: unknown): number | null {
@@ -36,16 +45,17 @@ export function parseLinkedinDate(raw: unknown): YearMonth | 'present' | null {
   return y === null ? null : { year: y, month: m }
 }
 
-function fmt(d: YearMonth): string {
-  return d.month ? `${PT[d.month - 1]} ${d.year}` : String(d.year)
+function fmt(d: YearMonth, lang: Lang): string {
+  return d.month ? `${NAMES[lang][d.month - 1]} ${d.year}` : String(d.year)
 }
 
-export function formatPeriod(start: YearMonth | null, end: YearMonth | null, current: boolean): string {
-  if (current) return start ? `${fmt(start)} até hoje` : 'até hoje'
+export function formatPeriod(start: YearMonth | null, end: YearMonth | null, current: boolean, lang: Lang = 'pt'): string {
+  const w = WORDS[lang]
+  if (current) return start ? `${fmt(start, lang)} ${lang === 'en' ? 'to ' : ''}${w.now}` : w.now
   if (start && end) {
-    const a = fmt(start)
-    const b = fmt(end)
-    return a === b ? a : `${a} a ${b}`
+    const a = fmt(start, lang)
+    const b = fmt(end, lang)
+    return a === b ? a : `${a} ${w.to} ${b}`
   }
-  return start ? fmt(start) : end ? fmt(end) : ''
+  return start ? fmt(start, lang) : end ? fmt(end, lang) : ''
 }

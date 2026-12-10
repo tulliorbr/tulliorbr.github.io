@@ -12,6 +12,7 @@ export function mountCursor(): void {
   dot.setAttribute('aria-hidden', 'true')
 
   let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y
+  let down = false, s = 1
   const sync = (target: EventTarget | null) => {
     const el = target instanceof Element ? target : null
     const tagged = el?.closest<HTMLElement>('[data-cursor]')
@@ -29,16 +30,17 @@ export function mountCursor(): void {
   }, { passive: true })
   // Scrolling moves content under a still mouse: re-read what is below it.
   addEventListener('scroll', () => sync(document.elementFromPoint(x, y)), { passive: true })
-  addEventListener('pointerdown', () => ring.classList.add('is-down'))
-  addEventListener('pointerup', () => ring.classList.remove('is-down'))
+  addEventListener('pointerdown', () => (down = true))
+  addEventListener('pointerup', () => (down = false))
   document.addEventListener('pointerleave', () => ring.classList.add('is-gone'))
   document.addEventListener('pointerenter', () => ring.classList.remove('is-gone'))
 
   const loop = () => {
     rx += (x - rx) * 0.18
     ry += (y - ry) * 0.18
+    s += ((down ? 0.8 : 1) - s) * 0.3
     dot.style.transform = `translate3d(${x}px, ${y}px, 0)`
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`
+    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) scale(${s.toFixed(3)})`
     requestAnimationFrame(loop)
   }
   loop()

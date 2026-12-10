@@ -22,7 +22,7 @@ function scramble(el: HTMLElement) {
 }
 
 /** Reveals [data-reveal] elements on scroll and scrambles [data-scramble] headings. */
-export function mountReveal(reducedMotion: boolean): void {
+export function mountReveal(root: ParentNode, reducedMotion: boolean): () => void {
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -35,17 +35,18 @@ export function mountReveal(reducedMotion: boolean): void {
     },
     { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
   )
-  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el, i) => {
+  root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el, i) => {
     el.style.setProperty('--d', `${(i % 4) * 70}ms`)
     io.observe(el)
   })
+  return () => io.disconnect()
 }
 
-/** Scroll linked values: page progress bar and the timeline line that draws itself. */
-export function mountScrollFx(): void {
+/** Scroll linked values: page progress bar and the timeline line that draws itself. Returns a manual refresh. */
+export function mountScrollFx(): () => void {
   const bar = document.querySelector<HTMLElement>('[data-progress]')
-  const timelines = [...document.querySelectorAll<HTMLElement>('[data-timeline]')]
   const update = () => {
+    const timelines = document.querySelectorAll<HTMLElement>('[data-timeline]')
     const max = document.documentElement.scrollHeight - innerHeight
     bar?.style.setProperty('--p', String(max > 0 ? scrollY / max : 0))
     for (const t of timelines) {
@@ -57,4 +58,5 @@ export function mountScrollFx(): void {
   addEventListener('scroll', update, { passive: true })
   addEventListener('resize', update)
   update()
+  return update
 }

@@ -13,7 +13,7 @@ describe('committed content', () => {
   })
 
   it('has no travessões in any content or data file', () => {
-    for (const f of ['content/site.json', 'content/projects.json', 'content/technologies.json', 'data/linkedin.json']) {
+    for (const f of ['content/site.json', 'content/projects.json', 'content/technologies.json', 'content/linkedin-i18n.json', 'data/linkedin.json']) {
       expect(hasDash(readFileSync(join(root, f), 'utf8')), f).toBe(false)
     }
   })
@@ -56,6 +56,19 @@ describe('validateContent', () => {
     const c = base()
     c.site.links = [{ label: 'x', url: 'javascript:alert(1)' }]
     expect(() => validateContent(c)).toThrow()
+  })
+
+  it('accepts jpg, jpeg or png for the pet photo, and nothing else', () => {
+    for (const ok of ['froid.jpg', 'froid.jpeg', 'froid.png']) {
+      const c = base()
+      c.site.pet.photo = ok
+      expect(() => validateContent(c), ok).not.toThrow()
+    }
+    for (const bad of ['froid.gif', '../froid.jpg', 'https://x.com/f.jpg', 'f roid.jpg']) {
+      const c = base()
+      c.site.pet.photo = bad
+      expect(() => validateContent(c), bad).toThrow()
+    }
   })
 
   it('rejects dashes in manual copy', () => {

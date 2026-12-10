@@ -1,6 +1,8 @@
 import { buildGraph, cascade, fibonacciSphere } from '../../lib/graph'
 import type { Project, Technology } from '../../lib/schema'
 import { h } from '../dom'
+import type { UIStrings } from '../../i18n/ui'
+import { groupColors } from './palette'
 
 /*
   Technologies are neurons on a slowly rotating sphere. Edges are curved axons where
@@ -8,7 +10,6 @@ import { h } from '../dom'
   technologies. Hover fires a cascade, click pins the details, drag spins the brain.
 */
 
-const PALETTE = ['#7cf2ff', '#b69bff', '#ffc46b', '#ff8fab', '#7dffb2', '#8fb4ff', '#ffe08a']
 const GHOSTS = 46
 
 type V3 = [number, number, number]
@@ -39,11 +40,11 @@ export function mountNeural(
   root: HTMLElement,
   techs: Technology[],
   projects: Project[],
-  opts: { reducedMotion: boolean },
+  opts: { reducedMotion: boolean; t: Pick<UIStrings, 'techTitle' | 'techHint' | 'techConnects' | 'techUsedIn'> },
 ): () => void {
   const graph = buildGraph(techs)
   const groups = [...new Set(techs.map((t) => t.group))]
-  const colorOf = (g: string) => PALETTE[groups.indexOf(g) % PALETTE.length]!
+  const colorOf = groupColors(groups)
   const rnd = rand(42)
 
   // ---- DOM ----------------------------------------------------------------
@@ -60,10 +61,10 @@ export function mountNeural(
   )
   const keyboard = h(
     'ul',
-    { class: 'neural-keys', 'aria-label': 'Tecnologias' },
+    { class: 'neural-keys', 'aria-label': opts.t.techTitle },
     techs.map((t, i) => h('li', {}, h('button', { type: 'button', 'data-i': i }, t.name))),
   )
-  const hint = h('p', { class: 'neural-hint', 'aria-hidden': 'true' }, 'passe o mouse, clique, arraste')
+  const hint = h('p', { class: 'neural-hint', 'aria-hidden': 'true' }, opts.t.techHint)
   root.append(canvas, legend, hint, caption, keyboard)
   const ctx = canvas.getContext('2d')!
 
@@ -121,7 +122,8 @@ export function mountNeural(
   // ---- State --------------------------------------------------------------
   let W = 0
   let H = 0
-  let R = 0
+  let RX = 0
+  let RY = 0
   let dpr = 1
   let yaw = 0.4
   let pitch = -0.25
@@ -139,7 +141,9 @@ export function mountNeural(
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     W = r.width
     H = r.height
-    R = Math.min(W, H) * 0.36
+    // A wide ellipsoid: many technologies need room to breathe on wide screens.
+    RY = Math.min(W, H) * 0.4
+    RX = Math.min(W * 0.4, RY * 1.55)
     canvas.width = Math.round(W * dpr)
     canvas.height = Math.round(H * dpr)
   }
@@ -176,8 +180,8 @@ export function mountNeural(
       h('p', { class: 'neural-cap-group' }, t.group),
       h('p', { class: 'neural-cap-name' }, t.name),
       t.note ? h('p', { class: 'neural-cap-note' }, t.note) : null,
-      related.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, 'conecta com '), related.join(', ')) : null,
-      usedIn.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, 'usada em '), usedIn.join(', ')) : null,
+      related.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, opts.t.techConnects), related.join(', ')) : null,
+      usedIn.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, opts.t.techUsedIn), usedIn.join(', ')) : null,
       ].filter((n): n is HTMLParagraphElement => !!n),
     )
   }
@@ -276,8 +280,8 @@ export function mountNeural(
     n.scale = persp
     n.sz = z2
     // Neurons near the cursor reach toward it.
-    const bx = W / 2 + (x1 + tiltX * 0.3) * R * persp
-    const by = H / 2 + y2 * R * persp
+    const bx = W / 2 + (x1 + tiltX * 0.3) * RX * persp
+    const by = H / 2 + y2 * RY * persp
     const dx = mouse.x - bx
     const dy = mouse.y - by
     const d = Math.hypot(dx, dy)
@@ -473,10 +477,11 @@ export function mountNeural(
       ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2)
       ctx.fill()
 
-      if (n.tech !== null) {
+      // Names on the far side stay hidden until lit, so the front reads clearly.
+      if (n.tech !== null && (focus || lit || depth > 0.42)) {
         const size = Math.round(11 + n.scale * 3 + (focus ? 4 : 0))
         ctx.font = `${focus || lit ? 700 : 500} ${size}px "Manrope Variable", system-ui, sans-serif`
-        ctx.fillStyle = `rgba(243,237,228,${focus ? 1 : lit ? 0.95 : 0.25 + depth * 0.6})`
+        ctx.fillStyle = `rgba(243,237,228,${focus ? 1 : lit ? 0.95 : (depth - 0.42) * 1.6 + 0.1})`
         ctx.textBaseline = 'middle'
         ctx.fillText(techs[n.tech]!.name, n.sx + r + 8, n.sy)
       }

@@ -39,7 +39,7 @@ export function localLink(path: string, attrs: Attrs, ...children: (Child | Chil
 
 /** Image served by this same site, e.g. the synced profile photo. */
 export function localImage(path: string, alt: string, attrs: Attrs = {}): HTMLImageElement {
-  if (!/^\.\/[\w-]+\.(jpg|png|svg)(\?v=[a-f0-9]+)?$/.test(path)) throw new Error('Imagem local inválida')
+  if (!/^\.\/(?:[\w-]+\/)?[\w-]+\.(jpe?g|png|svg|webp)(\?v=[a-f0-9]+)?$/.test(path)) throw new Error('Imagem local inválida')
   const img = h('img', { alt, loading: 'lazy', decoding: 'async', ...attrs })
   img.setAttribute('src', path)
   return img

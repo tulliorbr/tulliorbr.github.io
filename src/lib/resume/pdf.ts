@@ -4,21 +4,37 @@ import { groupExperience } from '../group'
 import { pdfSafe } from '../text'
 import type { Content } from '../content'
 import type { Profile } from '../schema'
+import type { Lang } from '../i18n'
+
+const LABELS = {
+  pt: {
+    resume: 'Currículo', about: 'Sobre', experience: 'Experiência', education: 'Formação', certifications: 'Certificações',
+    languages: 'Idiomas', technologies: 'Tecnologias', skills: 'Competências', locale: 'pt-BR',
+    stamp: (d: string) => `Gerado automaticamente a partir do LinkedIn em ${d}.`, stampAuto: 'Gerado automaticamente a partir do LinkedIn.',
+  },
+  en: {
+    resume: 'Resume', about: 'About', experience: 'Experience', education: 'Education', certifications: 'Certifications',
+    languages: 'Languages', technologies: 'Technologies', skills: 'Skills', locale: 'en-US',
+    stamp: (d: string) => `Generated automatically from LinkedIn on ${d}.`, stampAuto: 'Generated automatically from LinkedIn.',
+  },
+} satisfies Record<Lang, unknown>
 
 const INK = '#16131f'
 const SOFT = '#5b5668'
 const ACCENT = '#c98a3d'
 const M = 54
 
-export type ResumeInput = Pick<Content, 'site' | 'technologies'> & { profile: Profile; photo?: Uint8Array | null }
+export type ResumeInput = Pick<Content, 'site' | 'technologies'> & { profile: Profile; photo?: Uint8Array | null; lang?: Lang }
 
 export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean } = {}): Promise<Buffer> {
   const { profile, site, technologies, photo } = input
+  const lang = input.lang ?? 'pt'
+  const L = LABELS[lang]
   const doc = new PDFDocument({
     size: 'A4',
     margins: { top: M, bottom: M, left: M, right: M },
     compress: opts.compress ?? true,
-    info: { Title: pdfSafe(`Currículo ${profile.name}`), Author: pdfSafe(profile.name), Subject: 'Currículo' },
+    info: { Title: pdfSafe(`${L.resume} ${profile.name}`), Author: pdfSafe(profile.name), Subject: pdfSafe(L.resume) },
   })
   const chunks: Buffer[] = []
   doc.on('data', (c: Buffer) => chunks.push(c))
@@ -58,17 +74,17 @@ export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean }
   }
 
   if (profile.about) {
-    heading('Sobre')
+    heading(L.about)
     body(profile.about)
   }
 
   if (profile.experience.length) {
-    heading('Experiência')
+    heading(L.experience)
     for (const g of groupExperience(profile.experience)) {
       if (doc.y > doc.page.height - M - 70) doc.addPage()
       doc.font('Helvetica-Bold').fontSize(11).fillColor(INK).text(t(g.company), M, doc.y, { width: W })
       for (const r of g.roles) {
-        const when = formatPeriod(r.start, r.end, r.current)
+        const when = formatPeriod(r.start, r.end, r.current, lang)
         const meta = [when, r.employmentType, r.location].filter(Boolean).join('   •   ')
         doc.font('Helvetica-Bold').fontSize(9.5).fillColor(INK).text(t(r.title), M + 10, doc.y + 2, { width: W - 10 })
         if (meta) doc.font('Helvetica').fontSize(8.5).fillColor(ACCENT).text(t(meta), { width: W - 10 })
@@ -81,39 +97,39 @@ export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean }
   }
 
   if (profile.education.length) {
-    heading('Formação')
+    heading(L.education)
     for (const e of profile.education) {
       doc.font('Helvetica-Bold').fontSize(10.5).fillColor(INK).text(t(e.school), M, doc.y, { width: W })
-      const line = [[e.degree, e.field].filter(Boolean).join(', '), formatPeriod(e.start, e.end, false)].filter(Boolean).join('   •   ')
+      const line = [[e.degree, e.field].filter(Boolean).join(', '), formatPeriod(e.start, e.end, false, lang)].filter(Boolean).join('   •   ')
       if (line) body(line)
       doc.moveDown(0.4)
     }
   }
 
   if (profile.certifications.length) {
-    heading('Certificações')
+    heading(L.certifications)
     for (const c of profile.certifications) body([c.name, c.issuer, c.issued].filter(Boolean).join('   •   '))
   }
 
   if (profile.languages.length) {
-    heading('Idiomas')
+    heading(L.languages)
     body(profile.languages.map((l) => (l.proficiency ? `${l.name} (${l.proficiency})` : l.name)).join('     '))
   }
 
   const techNames = technologies.map((x) => x.name)
   if (techNames.length) {
-    heading('Tecnologias')
+    heading(L.technologies)
     body(techNames.join('   •   '))
   }
   if (profile.skills.length) {
-    heading('Competências')
+    heading(L.skills)
     body(profile.skills.join('   •   '))
   }
 
   doc.moveDown(1.5)
   const stamp = profile.syncedAt
-    ? `Gerado automaticamente a partir do LinkedIn em ${new Date(profile.syncedAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.`
-    : 'Gerado automaticamente a partir do LinkedIn.'
+    ? L.stamp(new Date(profile.syncedAt).toLocaleDateString(L.locale, { timeZone: 'America/Sao_Paulo' }))
+    : L.stampAuto
   doc.font('Helvetica-Oblique').fontSize(7.5).fillColor('#9a94a6').text(t(stamp), M, doc.y, { width: W })
 
   doc.end()

@@ -2,8 +2,9 @@ import * as THREE from 'three'
 import { initialMood, updateMood, type MoodEvent, type MoodState } from './mood'
 
 /*
-  A procedural Shih Tzu. Fluffy look comes from "shell fur": every furry part is drawn
-  N times, each shell a bit larger, discarding fragments outside the strands.
+  Froid, a procedural Shih Tzu with a fresh puppy cut. The plush look comes from "shell fur":
+  every furry part is drawn N times, each shell a bit larger, discarding fragments outside the
+  strands. Short shells and high density give the groomed, velvety coat.
 */
 
 const SHELLS = 16
@@ -174,17 +175,17 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
   // Body: golden saddle on top, white belly and chest.
   const body = fur(
     paint(sphere(1.05, 0.9, 1.3), (p) => mix(WHITE, GOLD, smooth(-0.1, 0.7, p.y) * smooth(-0.9, 0.2, -p.z * 0.6 + p.y))),
-    0.2,
-    70,
+    0.085,
+    110,
   )
   body.position.set(0, -1.0, -0.35)
   dog.add(body)
 
-  // Little legs peeking under the coat.
-  const legGeo = paint(sphere(0.3, 0.42, 0.32, 24), () => WHITE)
+  // With the short coat the little legs finally show.
+  const legGeo = paint(sphere(0.27, 0.46, 0.29, 24), () => WHITE)
   for (const [x, z] of [[-0.5, 0.45], [0.5, 0.45], [-0.48, -1.05], [0.48, -1.05]] as const) {
-    const leg = fur(legGeo, 0.1, 40)
-    leg.position.set(x, -1.72, z)
+    const leg = fur(legGeo, 0.05, 70)
+    leg.position.set(x, -1.74, z)
     dog.add(leg)
   }
 
@@ -200,25 +201,25 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     fur(
       paint(sphere(1.0, 0.92, 0.95), (p) => {
         // Golden crown and cheeks, with the classic white blaze down the middle of the face.
-        const crown = smooth(0.25, 0.85, p.y)
+        const crown = smooth(0.0, 0.6, p.y)
         const blaze = (1 - smooth(0.05, 0.3, Math.abs(p.x))) * smooth(0.3, 0.9, p.z)
-        const cheeks = smooth(0.35, 0.95, Math.abs(p.x)) * smooth(-0.2, 0.4, p.y)
+        const cheeks = smooth(0.3, 0.85, Math.abs(p.x)) * smooth(-0.3, 0.3, p.y)
         return mix(WHITE, GOLD, Math.max(crown * (1 - blaze), cheeks))
       }),
-      0.22,
-      64,
+      0.1,
+      100,
     ),
   )
 
-  // Fluffy muzzle and drooping moustache.
-  const muzzle = fur(paint(sphere(0.52, 0.38, 0.36), () => WHITE), 0.16, 48)
+  // Round "teddy bear" muzzle, trimmed short, with two small cheek puffs.
+  const muzzle = fur(paint(sphere(0.5, 0.36, 0.36), () => WHITE), 0.08, 80)
   muzzle.position.set(0, -0.22, 0.82)
   head.add(muzzle)
   for (const s of [-1, 1]) {
-    const tuft = fur(paint(sphere(0.24, 0.42, 0.22, 24), () => CREAM), 0.12, 30)
-    tuft.position.set(0.42 * s, -0.42, 0.74)
-    tuft.rotation.z = 0.4 * s
-    head.add(tuft)
+    const puff = fur(paint(sphere(0.2, 0.24, 0.19, 24), () => CREAM), 0.06, 60)
+    puff.position.set(0.36 * s, -0.34, 0.8)
+    puff.rotation.z = 0.3 * s
+    head.add(puff)
   }
 
   const nose = new THREE.Mesh(sphere(0.17, 0.12, 0.11, 24), glossy('#1b1418'))
@@ -245,24 +246,23 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     eye.add(ball, shine, shine2)
     head.add(eye)
     eyes.push(eye)
-    const patch = fur(paint(sphere(0.32, 0.3, 0.18, 24), () => mix(GOLD, BROWN, 0.25)), 0.08, 30)
+    const patch = fur(paint(sphere(0.32, 0.3, 0.18, 24), () => mix(GOLD, BROWN, 0.25)), 0.04, 70)
     patch.position.set(0.42 * s, 0.24, 0.66)
     head.add(patch)
   }
 
-  // Long floppy ears made of a chain of fluffy lobes.
+  // Ears trimmed short and round: a chain of three plush lobes.
   const ears: THREE.Group[] = []
   for (const s of [-1, 1]) {
     const ear = new THREE.Group()
     ear.position.set(0.78 * s, 0.45, 0.05)
     const lobes = [
-      [0.32, 0.38, 0.28, 0, 0],
-      [0.34, 0.42, 0.28, 0.08, -0.45],
-      [0.3, 0.42, 0.26, 0.12, -0.95],
-      [0.24, 0.32, 0.22, 0.1, -1.38],
+      [0.3, 0.36, 0.24, 0, 0],
+      [0.31, 0.38, 0.24, 0.07, -0.4],
+      [0.25, 0.3, 0.2, 0.09, -0.76],
     ] as const
     for (const [sx, sy, sz, dx, dy] of lobes) {
-      const lobe = fur(paint(sphere(sx, sy, sz, 24), (p) => mix(GOLD, BROWN, smooth(0.2, -0.4, p.y) * 0.5)), 0.17, 34)
+      const lobe = fur(paint(sphere(sx, sy, sz, 24), (p) => mix(GOLD, BROWN, smooth(0.2, -0.4, p.y) * 0.45)), 0.07, 70)
       lobe.position.set(dx * s, dy, 0)
       ear.add(lobe)
     }
@@ -270,28 +270,54 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     ears.push(ear)
   }
 
-  // Top knot with a little bow.
-  const knot = fur(paint(sphere(0.3, 0.34, 0.3, 24), () => GOLD), 0.16, 30)
-  knot.position.set(0, 1.0, 0.05)
-  head.add(knot)
-  const bow = new THREE.Group()
-  const bowMat = new THREE.MeshStandardMaterial({ color: '#ff6f91', roughness: 0.35, metalness: 0.05 })
-  for (const s of [-1, 1]) {
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.045, 12, 28), bowMat)
-    loop.scale.set(1.25, 0.8, 1)
-    loop.position.x = 0.15 * s
-    loop.rotation.z = 0.35 * s
-    const ribbon = new THREE.Mesh(sphere(0.05, 0.13, 0.03, 12), bowMat)
-    ribbon.position.set(0.08 * s, -0.13, 0)
-    ribbon.rotation.z = 0.5 * s
-    bow.add(loop, ribbon)
+  // A colorful bandana: a patterned band around the neck and a triangle resting on the chest.
+  const bandanaTex = (() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 128
+    const g = c.getContext('2d')!
+    const stripes = ['#ff6f91', '#ffc46b', '#7cf2ff', '#b69bff']
+    stripes.forEach((col, i) => {
+      g.fillStyle = col
+      g.fillRect(0, i * 32, 128, 32)
+    })
+    g.fillStyle = 'rgba(255,255,255,0.85)'
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 4; x++) {
+        g.beginPath()
+        g.arc(16 + x * 32 + (y % 2) * 16, 16 + y * 32, 4.5, 0, Math.PI * 2)
+        g.fill()
+      }
+    const tex = new THREE.CanvasTexture(c)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+    return tex
+  })()
+  const clothMat = (repeat: [number, number]) => {
+    const map = bandanaTex.clone()
+    map.repeat.set(...repeat)
+    map.needsUpdate = true
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.85, side: THREE.DoubleSide })
   }
-  bow.add(new THREE.Mesh(sphere(0.08, 0.08, 0.08, 16), bowMat))
-  bow.position.set(0, 1.22, 0.3)
-  bow.rotation.x = -0.25
-  head.add(bow)
+  const bandana = new THREE.Group()
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.075, 14, 56), clothMat([6, 0.5]))
+  band.rotation.x = Math.PI / 2
+  const tri = new THREE.Shape()
+  tri.moveTo(-0.52, 0)
+  tri.quadraticCurveTo(0, 0.06, 0.52, 0)
+  tri.quadraticCurveTo(0.1, -0.42, 0, -0.62)
+  tri.quadraticCurveTo(-0.1, -0.42, -0.52, 0)
+  const flap = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(tri, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.015, bevelSegments: 2, curveSegments: 16 }),
+    clothMat([1.6, 1.6]),
+  )
+  flap.position.set(0, 0.02, 0.66)
+  flap.rotation.x = -0.72
+  bandana.add(band, flap)
+  bandana.position.set(0, -0.42, 0.28)
+  bandana.rotation.x = 0.32
+  dog.add(bandana)
 
-  // Plume tail that curls over the back.
+  // Short trimmed tail that curls over the back.
   const tail = new THREE.Group()
   tail.position.set(0, -0.35, -1.45)
   const curve = new THREE.CatmullRomCurve3([
@@ -301,8 +327,8 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     new THREE.Vector3(0.05, 0.9, 0.6),
   ])
   curve.getSpacedPoints(6).forEach((pt, i) => {
-    const r = 0.22 + Math.sin((i / 6) * Math.PI) * 0.14
-    const puff = fur(paint(sphere(r, r, r, 20), () => mix(GOLD, WHITE, i / 7)), 0.2, 26)
+    const r = 0.17 + Math.sin((i / 6) * Math.PI) * 0.07
+    const puff = fur(paint(sphere(r, r, r, 20), () => mix(GOLD, WHITE, i / 7)), 0.08, 50)
     puff.position.copy(pt)
     tail.add(puff)
   })
@@ -410,6 +436,9 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     const wagAmp = { idle: 0.22, curious: 0.35, happy: 0.55, zoomies: 0.6, sleepy: 0.05 }[mood]
     tail.rotation.z = Math.sin(t * wagSpeed) * wagAmp * motion
     tail.rotation.x = -0.1 + (mood === 'sleepy' ? 0.25 : 0)
+    // The bandana flap sways a little with the wagging and flutters on jumps.
+    flap.rotation.z = Math.sin(t * wagSpeed * 0.5) * 0.05 * motion
+    flap.rotation.x = -0.72 - jump * 0.5
 
     if (mood === 'happy') jump = Math.max(0, Math.sin(Math.min(since * 6, Math.PI))) * 0.55 * motion
     else if (mood === 'zoomies') jump = Math.abs(Math.sin(since * 9)) * 0.35 * motion

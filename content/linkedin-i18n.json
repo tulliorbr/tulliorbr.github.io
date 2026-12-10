@@ -1,0 +1,144 @@
+{
+  "pairs": [
+    {
+      "pt": "Olá! Sou um desenvolvedor full stack dedicado, com ampla experiência em desenvolvimento web. Minhas habilidades técnicas sólidas em HTML, CSS e JavaScript (React e React Native) e TypeScript me permitem criar interfaces atraentes e responsivas para os mais variados projetos, atendendo às necessidades dos usuários finais.\n\nSou comprometido em aprender e aprimorar minhas habilidades, e estou sempre buscando oportunidades para expandir meu conhecimento, tanto em novas tecnologias quanto em boas práticas de desenvolvimento. Desde que comecei a trabalhar com tecnologia em outubro de 2021, mantive um desempenho consistente e recebi promoções e reconhecimento pelo meu esforço e dedicação.\n\nFico animado em fazer parte de um time de desenvolvimento dinâmico e colaborativo, e quero continuar crescendo e me destacando como profissional. Fique à vontade para entrar em contato se quiser saber mais sobre minhas habilidades e experiência em desenvolvimento web.",
+      "en": "Hello! I'm a hard-working full stack developer with extensive experience in web development. My solid technical skills in HTML, CSS and JavaScript (React and React Native), Typescript allow me to create attractive and responsive designs for a variety of projects, meeting the needs of end users.\n\nI'm committed to learning and improving my skills, and I'm always looking for opportunities to expand my knowledge, both in new technologies and development best practices. Since I started working at Tech in October 2021, I have consistently performed and received promotions and recognition due to my hard work and dedication to the company.\n\nI am excited to be part of a dynamic and collaborative development team, and look forward to continuing to grow and excel as a talented professional in my field. Please feel free to contact me if you would like to know more about my web development skills and experience."
+    },
+    {
+      "pt": "Santa Cruz do Sul, Rio Grande do Sul, Brasil",
+      "en": "Santa Cruz do Sul, Rio Grande do Sul, Brazil"
+    },
+    {
+      "pt": "Remoto",
+      "en": "Remote"
+    },
+    {
+      "pt": "Tempo integral",
+      "en": "Full-time"
+    },
+    {
+      "pt": "Contrato",
+      "en": "Contract"
+    },
+    {
+      "pt": "Desenvolvedor Full Stack Pleno",
+      "en": "Mid-level Full Stack Developer"
+    },
+    {
+      "pt": "Desenvolvedor Front-End Pleno",
+      "en": "Mid-level Front-End Developer"
+    },
+    {
+      "pt": "Desenvolvedor Full-Stack Pleno",
+      "en": "Mid-level Full-Stack Developer"
+    },
+    {
+      "pt": "Desenvolvedor de software júnior",
+      "en": "Junior software developer"
+    },
+    {
+      "pt": "Analista de suporte técnico",
+      "en": "Computer Support Analyst"
+    },
+    {
+      "pt": "Atuo no desenvolvimento de soluções focadas em ETL de dados financeiros para BPOs financeiros, garantindo a integridade, automação e eficiência dos processos de tratamento de grandes volumes de dados. Trabalho no desenvolvimento e sustentação de sistemas e microserviços que suportam operações críticas, contribuindo para a evolução da arquitetura e melhoria contínua das rotinas de integração e processamento de informações.\n\nTecnologias e ferramentas utilizadas:\nLinguagens e frameworks: React.js, C# dotnet 9, Python, PHP (microserviços)\nInfraestrutura e dados: Redis (filas), Azure SQL Database, Azure Storage e demais serviços Azure\nOutros: Ferramentas e recursos da Azure para monitoramento, integração e deploy contínuo",
+      "en": "I build solutions focused on ETL of financial data for financial BPOs, ensuring integrity, automation and efficiency in processes that handle large volumes of data. I develop and maintain systems and microservices that support critical operations, contributing to the evolution of the architecture and to the continuous improvement of integration and data processing routines.\n\nTechnologies and tools:\nLanguages and frameworks: React.js, C# dotnet 9, Python, PHP (microservices)\nInfrastructure and data: Redis (queues), Azure SQL Database, Azure Storage and other Azure services\nOther: Azure tools and resources for monitoring, integration and continuous deployment"
+    },
+    {
+      "pt": "Atuo ativamente na criação, manutenção e evolução de sistemas para venda de ingressos através do e-commerce Eleventickets (eleventickets.com). Sou responsável pelo desenvolvimento de novas funcionalidades e pela sustentação do portal administrativo, além de contribuir para outros produtos que compõem o ecossistema de venda de ingressos para eventos de todos os tipos em todo o país.\n\nPrincipais realizações:\nReescrita completa do e-commerce: Liderando a equipe de front-end, reestruturei e reescrevi do zero o e-commerce da empresa, resultando em uma plataforma mais robusta, escalável e eficiente. O novo front-end já foi testado e gerou mais de R$ 3 milhões em faturamento.\n\nRedução de custos: Eliminei a necessidade de contratação de terceirizados para integrações de analytics e pixels, implementando soluções internas que otimizaram processos e reduziram gastos operacionais.\n\nTecnologias e ferramentas utilizadas:\nFront-end: Vue2, Vue3, Pinia, Nuxt.js, Vuetify, Vuex, React.js, JavaScript Vanilla, CSS\nFerramentas: Bitbucket, i18n, Gulp\nIntegrações: GA4 (Google Analytics 4), Pixel (Meta), Protect Group",
+      "en": "I actively create, maintain and evolve ticketing systems for the Eleventickets e-commerce (eleventickets.com). I am responsible for building new features and supporting the admin portal, and I also contribute to other products in the ecosystem that sells tickets for all kinds of events across the country.\n\nKey achievements:\nComplete e-commerce rewrite: Leading the front-end team, I restructured and rewrote the company's e-commerce from scratch, resulting in a more robust, scalable and efficient platform. The new front-end has already been battle tested and generated more than R$ 3 million in revenue.\n\nCost reduction: I removed the need to hire contractors for analytics and pixel integrations by implementing in-house solutions that streamlined processes and cut operating costs.\n\nTechnologies and tools:\nFront-end: Vue2, Vue3, Pinia, Nuxt.js, Vuetify, Vuex, React.js, Vanilla JavaScript, CSS\nTools: Bitbucket, i18n, Gulp\nIntegrations: GA4 (Google Analytics 4), Pixel (Meta), Protect Group"
+    },
+    {
+      "pt": "Atuação de ponta a ponta no desenvolvimento de produtos sob demanda, criando sites e sistemas personalizados para clientes externos. Utilizo TypeScript para a criação de interfaces no front-end e C# para o desenvolvimento de APIs RESTful no back-end, garantindo soluções robustas e escaláveis.\n\nPrincipais realizações:\nMVP de gerenciador de mega projetos: Lideramos a construção do MVP de um sistema de gerenciamento de mega projetos para a CMPC, uma empresa líder no setor de celulose. Em apenas 3 meses, entregamos uma solução completa que incluía:\n• Gerenciamento de usuários por cargo.\n• Controle de contas a pagar e receber.\n• Gerenciamento de KPIs (Key Performance Indicators).\n• Conformidade com as diretrizes da ISO 50001.\n\nTecnologias e ferramentas utilizadas:\nFront-end: TypeScript, React, Hooks, Context API, Tailwind\nBack-end: C#, ASP.NET Core, SQL Server\nMetodologias: Trabalho em equipe ágil (Scrum/Kanban)\nFerramentas: Azure DevOps, Docker\nIntegrações: Plataformas Microsoft (Microsoft 365, Teams)",
+      "en": "End to end work on on-demand products, building custom websites and systems for external clients. I use TypeScript to build front-end interfaces and C# to develop RESTful APIs on the back-end, delivering robust and scalable solutions.\n\nKey achievements:\nMega project manager MVP: We led the construction of the MVP of a mega project management system for CMPC, a leading company in the pulp industry. In just 3 months, we delivered a complete solution that included:\n• User management by role.\n• Accounts payable and receivable control.\n• KPI (Key Performance Indicators) management.\n• Compliance with ISO 50001 guidelines.\n\nTechnologies and tools:\nFront-end: TypeScript, React, Hooks, Context API, Tailwind\nBack-end: C#, ASP.NET Core, SQL Server\nMethodologies: Agile teamwork (Scrum/Kanban)\nTools: Azure DevOps, Docker\nIntegrations: Microsoft platforms (Microsoft 365, Teams)"
+    },
+    {
+      "pt": "Participação ativa na produção e correção de um ERP em fase de MVP usando a biblioteca React.js e a linguagem TypeScript, com as seguintes stacks:\n• Trabalho em equipe ágil (Scrum/Kanban)\n• Consumo e integração de APIs\n• Jira\n• Figma\n• Arquitetura baseada em componentes\n• Redux\n• Gitlab/Github\n• React-Hooks\n• Clean-code\n• Docker\n• NextJS\n• Tailwind\n• Radix",
+      "en": "Active participation in the production and correction of an MVP-phase ERP using React.js library and TypeScript language, carrying out the use of the following stacks:\n• Agile teamwork (Scrum/Kanban)\n• API consumption and integration\n• Jira\n• Figma\n• Component-based architecture\n• Redux\n• Gitlab/Github\n• React-Hooks\n• Clean-code\n• Docker\n• NextJS\n• Tailwind\n• Radix"
+    },
+    {
+      "pt": "Suporte técnico via chat, com acesso remoto para solucionar problemas nas configurações de sistemas e infraestrutura dos clientes. Também instalei ERP e Radius nos servidores dos clientes, usando as seguintes stacks:\n• Servidor Linux (Ubuntu)\n• Radius\n• Concentradores (Mikrotik, Huawei, Juniper, Cisco)\n• SSH\n• HTTP/HTTPS\n• DNS\n• Certificado SSL\n• Jenkins\n• PostgreSQL\n• Java\n• Curl\n• Apache Tomcat\n• Virtualizadores (Proxmox / VMWare)",
+      "en": "Provided technical support via chat, performing remote access to troubleshoot client system and infrastructure configurations. Additionally, installed ERP and Radius on clients' servers, requiring the use of the following stacks:\n• Linux server (Ubuntu)\n• Radius\n• Concentrators (Mikrotik, Huawei, Juniper, Cisco)\n• SSH\n• HTTP/HTTPS\n• DNS\n• SSL certificate\n• Jenkinks\n• PostgresSQL\n• Java\n• Curl\n• Apache Tomcat\n• Virtualizers (Proxmox / VMWare)"
+    },
+    {
+      "pt": "Bacharelado em Engenharia",
+      "en": "Bachelor of Engineering"
+    },
+    {
+      "pt": "Engenharia de Software",
+      "en": "Computer Software Engineering"
+    },
+    {
+      "pt": "Ensino técnico",
+      "en": "Technical Education"
+    },
+    {
+      "pt": "Programação de computadores",
+      "en": "Computer Programming"
+    },
+    {
+      "pt": "Ensino médio",
+      "en": "High school"
+    },
+    {
+      "pt": "1100 horas",
+      "en": "1100 hours"
+    },
+    {
+      "pt": "Algoritmos",
+      "en": "Algorithms"
+    },
+    {
+      "pt": "Estruturas de dados",
+      "en": "Data structures"
+    },
+    {
+      "pt": "Análise de dados",
+      "en": "Data analysis"
+    },
+    {
+      "pt": "Sistemas de gestão de segurança",
+      "en": "Security management systems"
+    },
+    {
+      "pt": "Servidor Linux",
+      "en": "Linux server"
+    },
+    {
+      "pt": "Solução de problemas técnicos",
+      "en": "Technical troubleshooting"
+    },
+    {
+      "pt": "Desenvolvimento web",
+      "en": "Web development"
+    }
+  ],
+  "keep": [
+    "TypeScript • React • Node.js • React Native • Python • C# •Javascript",
+    "PHP",
+    "Nuxt.js",
+    "Vuex",
+    "Bitbucket",
+    "Vue.js",
+    "ASP.NET Core",
+    "C#",
+    ".NET Framework",
+    "Azure DevOps",
+    "TypeScript",
+    "React Native",
+    "React.js",
+    "React Hooks",
+    "Redux.js",
+    "Python",
+    "CSS",
+    "Scrum",
+    "GitLab",
+    "WebDriver Selenium",
+    "PostgreSQL",
+    "Jenkins",
+    "Apache Tomcat",
+    "HTTP (Hypertext Transfer Protocol)",
+    "HTTPS",
+    "JavaScript"
+  ]
+}

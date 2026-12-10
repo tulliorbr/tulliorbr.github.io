@@ -3,77 +3,212 @@ import '@fontsource-variable/fraunces/soft-italic.css'
 import '@fontsource-variable/manrope/index.css'
 import '@fontsource/jetbrains-mono/400.css'
 import './styles.css'
-import { loadContent } from './lib/content'
+import { loadRawContent, localizeContent } from './lib/content'
 import { loadProfile } from './lib/profile'
+import { detectLang, type Lang } from './lib/i18n'
+import { translateProfile } from './lib/translate'
+import { UI, type UIStrings } from './i18n/ui'
 import { h, link } from './ui/dom'
-import { renderAbout, renderEducation, renderExperience, renderProjects, renderResume } from './ui/sections'
+import { renderAbout, renderEducation, renderExperience, renderProjects, renderResume, renderTechList } from './ui/sections'
+import { renderPetDialog } from './ui/pet'
 import { mountCursor } from './ui/fx/cursor'
 import { mountPaws } from './ui/fx/paws'
 import { mountReveal, mountScrollFx } from './ui/fx/reveal'
 import { burst, mountMagnetic } from './ui/fx/magnetic'
 import { mountNeural } from './ui/neural/neural'
+import type { Mascot } from './ui/three/mascot'
 
-const profile = loadProfile()
-const { site, technologies, projects } = loadContent()
+const baseProfile = loadProfile()
+const raw = loadRawContent()
+const petName = raw.site.pet.name
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
-// ---- Hero -----------------------------------------------------------------
-const firstName = profile.name.split(' ')[0] ?? profile.name
-$('[data-name]').textContent = profile.name
-$('[data-monogram]').textContent = profile.name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('')
-$('[data-headline]').textContent = profile.headline || `Olá, eu sou ${firstName}`
-$('[data-intro]').textContent = site.intro
+// ---- Language ---------------------------------------------------------------
+const storage = {
+  get: () => {
+    try {
+      return localStorage.getItem('lang')
+    } catch {
+      return null
+    }
+  },
+  set: (v: Lang) => {
+    try {
+      localStorage.setItem('lang', v)
+    } catch {
+      /* private mode: the choice just will not persist */
+    }
+  },
+}
+const savedView = (() => {
+  try {
+    return localStorage.getItem('techView')
+  } catch {
+    return null
+  }
+})()
+let techView: 'net' | 'list' = savedView === 'list' || savedView === 'net' ? savedView : 'net'
+let lang = detectLang({ param: new URLSearchParams(location.search).get('lang'), stored: storage.get(), browser: navigator.languages })
+let t: UIStrings = UI[lang]
+let pageTitle = document.title
+let dog: Mascot | null = null
 
-const phrase = $('[data-phrase]')
-phrase.setAttribute('aria-label', site.phrase)
-site.phrase.split(' ').forEach((word, i) => {
-  const clean = word.replace(/[.,!?;:]/g, '').toLowerCase()
-  const inner = h(clean === site.phraseHighlight.toLowerCase() ? 'em' : 'span', { class: 'w-in' }, word)
-  const w = h('span', { class: 'w', 'aria-hidden': 'true' }, inner)
-  w.style.setProperty('--i', String(i))
-  phrase.append(w, ' ')
-})
-$('[data-dog-hint]').textContent = `clique no ${site.mascotName}`
+// ---- Static bits that never change with the language ---------------------------
+$('[data-name]').textContent = baseProfile.name
+$('[data-monogram]').textContent = baseProfile.name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('')
+mountCursor()
+mountPaws()
+const refreshScroll = mountScrollFx()
 
-// ---- Sections ---------------------------------------------------------------
+// ---- Render everything that speaks ---------------------------------------------
 const flow = $('[data-flow]')
-const pdfName = `Curriculo-${profile.name.normalize('NFD').replace(/[^\w\s]/g, '').trim().replace(/\s+/g, '-')}.pdf`
-const techSection = technologies.length
-  ? h(
-      'section',
-      { id: 'tecnologias', class: 'block neural', 'aria-labelledby': 'tecnologias-title' },
-      h(
-        'header',
-        { class: 'block-head', 'data-reveal': '' },
-        h('span', { class: 'block-index', 'aria-hidden': 'true' }, '04'),
-        h('h2', { id: 'tecnologias-title', 'data-scramble': '' }, 'Tecnologias'),
-        h('p', { class: 'block-kicker' }, 'cada ferramenta é uma sinapse. toque em uma e veja o que ela acende'),
-      ),
-      h('div', { class: 'neural-stage', 'data-neural': '' }),
-    )
-  : null
-const sections = [
-  renderAbout(profile),
-  renderExperience(profile),
-  renderEducation(profile),
-  techSection,
-  renderProjects(projects, technologies),
-  renderResume(profile, { href: './curriculo.pdf', filename: pdfName }),
-].filter((s): s is HTMLElement => !!s)
-flow.append(...sections)
-
-$('.scroll-cue').setAttribute('href', `#${sections[0]?.id ?? 'curriculo'}`)
-
 const nav = $('[data-nav]')
-const labels: Record<string, string> = {
-  sobre: 'Sobre', trajetoria: 'Trajetória', formacao: 'Formação', tecnologias: 'Tecnologias', projetos: 'Projetos', curriculo: 'Currículo',
+const foot = $('[data-footer]')
+const langBtn = $<HTMLButtonElement>('[data-lang]')
+let cleanups: (() => void)[] = []
+let petDialog: HTMLDialogElement | null = null
+
+function renderPhrase(phrase: string, highlight: string) {
+  const el = $('[data-phrase]')
+  el.replaceChildren()
+  el.setAttribute('aria-label', phrase)
+  phrase.split(' ').forEach((word, i) => {
+    const clean = word.replace(/[.,!?;:]/g, '').toLowerCase()
+    const inner = h(clean === highlight.toLowerCase() ? 'em' : 'span', { class: 'w-in' }, word)
+    const w = h('span', { class: 'w', 'aria-hidden': 'true' }, inner)
+    w.style.setProperty('--i', String(i))
+    el.append(w, ' ')
+  })
 }
-for (const s of sections) {
-  const a = h('a', { class: 'nav-link' }, labels[s.id] ?? s.id)
-  a.setAttribute('href', `#${s.id}`)
-  nav.append(a)
+
+function render() {
+  cleanups.forEach((fn) => fn())
+  cleanups = []
+  t = UI[lang]
+  const { site, technologies, projects } = localizeContent(raw, lang)
+  const profile = translateProfile(baseProfile, raw.pairs, lang)
+  const firstName = profile.name.split(' ')[0] ?? profile.name
+
+  document.documentElement.lang = t.htmlLang
+  pageTitle = document.title = t.docTitle(profile.name)
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t.docDescription(profile.name))
+  $('.skip').textContent = t.skip
+  $('[data-monogram]').setAttribute('aria-label', t.home)
+  nav.setAttribute('aria-label', t.navAria)
+  $('[data-by]').textContent = t.by
+  $('[data-dog]').setAttribute('aria-label', t.dogAria(petName))
+  $('[data-dog-hint]').textContent = t.dogHint(petName)
+  $('.scroll-cue').setAttribute('aria-label', t.scrollCue)
+  langBtn.setAttribute('aria-label', t.langSwitch)
+  langBtn.dataset.current = lang
+
+  // Hero
+  $('[data-headline]').textContent = profile.headline || t.greeting(firstName)
+  $('[data-intro]').textContent = site.intro
+  renderPhrase(site.phrase, site.phraseHighlight)
+
+  // Sections
+  const pdfName = `${t.resumePrefix}-${profile.name.normalize('NFD').replace(/[^\w\s]/g, '').trim().replace(/\s+/g, '-')}.pdf`
+  const techSection = technologies.length
+    ? h(
+        'section',
+        { id: 'tecnologias', class: 'block neural', 'aria-labelledby': 'tecnologias-title', 'data-view': techView },
+        h(
+          'header',
+          { class: 'block-head', 'data-reveal': '' },
+          h('span', { class: 'block-index', 'aria-hidden': 'true' }, '04'),
+          h('h2', { id: 'tecnologias-title', 'data-scramble': '' }, t.techTitle),
+          h('p', { class: 'block-kicker' }, t.techKicker),
+          h(
+            'div',
+            { class: 'view-switch', role: 'group', 'aria-label': t.techViewAria },
+            h('button', { type: 'button', 'data-view-btn': 'net', 'aria-pressed': String(techView === 'net') }, h('span', { 'aria-hidden': 'true' }, '✺ '), t.techViewNet),
+            h('button', { type: 'button', 'data-view-btn': 'list', 'aria-pressed': String(techView === 'list') }, h('span', { 'aria-hidden': 'true' }, '☰ '), t.techViewList),
+          ),
+        ),
+        h('div', { class: 'neural-stage', 'data-neural': '' }),
+        renderTechList(technologies, projects, t),
+      )
+    : null
+  const sections = [
+    renderAbout(profile, t),
+    renderExperience(profile, t),
+    renderEducation(profile, t),
+    techSection,
+    renderProjects(projects, technologies, t),
+    renderResume(profile, { href: `./${t.resumeFile}`, filename: pdfName }, t),
+  ].filter((s): s is HTMLElement => !!s)
+  flow.replaceChildren(...sections)
+  $('.scroll-cue').setAttribute('href', `#${sections[0]?.id ?? 'curriculo'}`)
+
+  const labels: Record<string, string> = {
+    sobre: t.aboutTitle, trajetoria: t.journeyTitle, formacao: t.studyTitle,
+    tecnologias: t.techTitle, projetos: t.projectsTitle, curriculo: t.resumeIndexTitle,
+  }
+  nav.replaceChildren(
+    ...sections.map((s) => {
+      const a = h('a', { class: 'nav-link' }, labels[s.id] ?? s.id)
+      a.setAttribute('href', `#${s.id}`)
+      return a
+    }),
+  )
+
+  // Footer
+  const links = site.links.map((l) => link(l.url, l.label)).filter((a): a is HTMLAnchorElement => !!a)
+  const synced = profile.syncedAt ? t.footSynced(new Date(profile.syncedAt).toLocaleDateString(t.dateLocale)) : t.footSyncedAuto
+  foot.replaceChildren(
+    h('p', { class: 'foot-big' }, t.footTalk[0], h('em', {}, t.footTalk[1]), t.footTalk[2]),
+    h('p', { class: 'foot-links' }, links, site.email ? h('span', {}, site.email) : null),
+    h(
+      'p',
+      { class: 'foot-small' },
+      `${synced} ${t.footMade(petName)} `,
+      h('button', { class: 'foot-pet', type: 'button', 'data-pet-open': '', 'aria-label': t.footPet(petName), 'data-cursor': '?' }, '🐾'),
+    ),
+  )
+
+  // Froid's secret file
+  petDialog?.remove()
+  petDialog = document.body.appendChild(renderPetDialog(site.pet, t))
+
+  // Effects bound to the new nodes
+  cleanups.push(mountReveal(flow, reducedMotion))
+  mountMagnetic(flow)
+  const neuralRoot = flow.querySelector<HTMLElement>('[data-neural]')
+  if (neuralRoot) cleanups.push(mountNeural(neuralRoot, technologies, projects, { reducedMotion, t }))
+  refreshScroll()
 }
+render()
+
+langBtn.addEventListener('click', () => {
+  lang = lang === 'pt' ? 'en' : 'pt'
+  storage.set(lang)
+  const url = new URL(location.href)
+  url.searchParams.set('lang', lang)
+  history.replaceState(null, '', url)
+  render()
+  const r = langBtn.getBoundingClientRect()
+  burst(r.left + r.width / 2 + scrollX, r.bottom + scrollY, lang === 'pt' ? ['🇧🇷', '✨'] : ['🇺🇸', '✨'], 6)
+})
+
+// Technologies: switch between the neural network and the plain list.
+flow.addEventListener('click', (e) => {
+  const btn = (e.target as Element).closest<HTMLButtonElement>('[data-view-btn]')
+  if (!btn) return
+  techView = btn.dataset.viewBtn === 'list' ? 'list' : 'net'
+  try {
+    localStorage.setItem('techView', techView)
+  } catch {
+    /* private mode */
+  }
+  const section = btn.closest<HTMLElement>('#tecnologias')!
+  section.dataset.view = techView
+  section.querySelectorAll('[data-view-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+  // List items start hidden until revealed; reveal them right away when the list opens.
+  section.querySelectorAll('.tech-list [data-reveal]').forEach((el) => el.classList.add('in'))
+  refreshScroll()
+})
 
 // Projects open and close like drawers.
 flow.addEventListener('click', (e) => {
@@ -86,28 +221,21 @@ flow.addEventListener('click', (e) => {
   item?.querySelector('.project-detail')?.toggleAttribute('inert', !open)
 })
 
-// ---- Footer -----------------------------------------------------------------
-const foot = $('[data-footer]')
-const links = site.links.map((l) => link(l.url, l.label)).filter((a): a is HTMLAnchorElement => !!a)
-const synced = profile.syncedAt
-  ? `Trajetória sincronizada com o LinkedIn em ${new Date(profile.syncedAt).toLocaleDateString('pt-BR')}.`
-  : 'Trajetória sincronizada automaticamente com o LinkedIn.'
-foot.append(
-  h('p', { class: 'foot-big' }, 'Vamos ', h('em', {}, 'conversar'), '?'),
-  h('p', { class: 'foot-links' }, links, site.email ? h('span', {}, site.email) : null),
-  h('p', { class: 'foot-small' }, `${synced} Feito com código, dados e petiscos para o ${site.mascotName}.`),
-)
+// ---- Easter egg: Froid's secret file ------------------------------------------------
+function openPet() {
+  if (!petDialog || petDialog.open) return
+  petDialog.showModal()
+  dog?.trigger({ type: 'pet' })
+  burst(innerWidth / 2 + scrollX, innerHeight * 0.4 + scrollY, ['💛', '🐾', '🦴'], 14)
+}
+document.addEventListener('click', (e) => {
+  const target = e.target as Element
+  if (target.closest('[data-pet-open]')) return openPet()
+  // Close with the × or by clicking the blurred backdrop around the content.
+  if (petDialog?.open && (target.closest('[data-close]') || target === petDialog)) petDialog.close()
+})
 
-// ---- Interactions ---------------------------------------------------------------
-mountCursor()
-mountPaws()
-mountReveal(reducedMotion)
-mountScrollFx()
-mountMagnetic()
-
-const neuralRoot = document.querySelector<HTMLElement>('[data-neural]')
-if (neuralRoot) mountNeural(neuralRoot, technologies, projects, { reducedMotion })
-
+// ---- Mascot -------------------------------------------------------------------------
 const bubble = $('[data-bubble]')
 let bubbleTimer = 0
 const say = (text: string, ms = 1600) => {
@@ -122,46 +250,53 @@ const dogPoint = () => {
   const r = dogCanvas.getBoundingClientRect()
   return [r.left + r.width / 2 + scrollX, r.top + r.height * 0.32 + scrollY] as const
 }
+dogCanvas.addEventListener('dblclick', openPet)
+
 import('./ui/three/mascot')
   .then(({ createMascot }) => {
-    const dog = createMascot(dogCanvas, { reducedMotion })
+    dog = createMascot(dogCanvas, { reducedMotion })
     dog.onMood((m) => {
       const [x, y] = dogPoint()
       if (m === 'happy') {
         burst(x, y, ['💛', '🤍', '💛'], 7)
-        say(['au au!', 'mais carinho!', 'eba!', 'au!'][Math.floor(Math.random() * 4)]!)
+        say(t.moodHappy[Math.floor(Math.random() * t.moodHappy.length)]!)
       }
       if (m === 'zoomies') {
         burst(x, y, ['✨', '💨', '⭐'], 12)
-        say('ZOOMIES!', 2000)
+        say(t.moodZoomies, 2000)
       }
       if (m === 'curious') say('?', 900)
-      if (m === 'sleepy') say('zzz', 4000)
+      if (m === 'sleepy') say(t.moodSleepy, 4000)
       dogCanvas.dataset.mood = m
     })
-    // Type the secret word to wake up the zoomies.
-    let typed = ''
-    const secret = ['auau', site.mascotName.toLowerCase()]
-    addEventListener('keydown', (e) => {
-      if (e.key.length !== 1) return
-      typed = (typed + e.key.toLowerCase()).slice(-20)
-      if (secret.some((s) => typed.endsWith(s))) {
-        typed = ''
-        dog.trigger({ type: 'zoomies' })
-      }
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.download')) dog?.trigger({ type: 'pet' })
     })
-    document.querySelector('.download')?.addEventListener('click', () => dog.trigger({ type: 'pet' }))
   })
   .catch(() => document.documentElement.classList.add('no-webgl'))
 
-document.querySelector('.download')?.addEventListener('click', (e) => {
+// Secret words: "auau" or "woof" for zoomies, his name for the secret file.
+let typed = ''
+addEventListener('keydown', (e) => {
+  if (e.key.length !== 1) return
+  typed = (typed + e.key.toLowerCase()).slice(-20)
+  if (typed.endsWith(petName.toLowerCase())) {
+    typed = ''
+    openPet()
+  } else if (typed.endsWith('auau') || typed.endsWith('woof')) {
+    typed = ''
+    dog?.trigger({ type: 'zoomies' })
+  }
+})
+
+document.addEventListener('click', (e) => {
+  if (!(e.target as Element).closest('.download')) return
   const ev = e as MouseEvent
   burst(ev.pageX, ev.pageY, ['🦴', '📄', '🦴'], 9)
 })
 
 // Tiny touches.
-const title = document.title
 document.addEventListener('visibilitychange', () => {
-  document.title = document.hidden ? `Volta! O ${site.mascotName} sente sua falta` : title
+  document.title = document.hidden ? t.tabAway(petName) : pageTitle
 })
-console.log(`%c🐶 au au! O ${site.mascotName} te achou no console. Digite "auau" na página.`, 'font: 600 14px sans-serif; color: #e3a857')
+console.log(`%c${t.console(petName)}`, 'font: 600 14px sans-serif; color: #e3a857')

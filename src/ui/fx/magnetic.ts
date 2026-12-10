@@ -1,7 +1,7 @@
 /** Elements marked [data-magnetic] lean toward the cursor. */
-export function mountMagnetic(): void {
+export function mountMagnetic(root: ParentNode = document): void {
   if (!matchMedia('(pointer: fine)').matches) return
-  for (const el of document.querySelectorAll<HTMLElement>('[data-magnetic]')) {
+  for (const el of root.querySelectorAll<HTMLElement>('[data-magnetic]')) {
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect()
       const dx = e.clientX - (r.left + r.width / 2)

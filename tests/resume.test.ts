@@ -27,6 +27,14 @@ describe('renderResumePdf', () => {
     expect(text).not.toMatch(/[\u2013\u2014]/)
   })
 
+  it('has an English version', async () => {
+    const buf = await renderResumePdf({ profile: { ...profile, syncedAt: null }, ...loadContent('en'), lang: 'en' }, { compress: false })
+    const text = pdfText(buf)
+    expect(text).toContain('EXPERIENCE')
+    expect(text).toContain('Jan 2024 to present')
+    expect(text).toContain('Generated automatically from LinkedIn.')
+  })
+
   it('works with an almost empty profile', async () => {
     const empty = { ...profile, headline: '', about: '', experience: [], education: [], certifications: [], languages: [], skills: [] }
     const buf = await renderResumePdf({ profile: empty, ...content }, { compress: false })

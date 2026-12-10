@@ -41,6 +41,12 @@ describe('formatPeriod', () => {
     expect(formatPeriod(null, null, false)).toBe('')
     expect(formatPeriod(null, { year: 2020, month: null }, false)).toBe('2020')
   })
+  it('speaks English when asked', () => {
+    expect(formatPeriod({ year: 2024, month: 1 }, null, true, 'en')).toBe('Jan 2024 to present')
+    expect(formatPeriod({ year: 2021, month: 3 }, { year: 2023, month: 12 }, false, 'en')).toBe('Mar 2021 to Dec 2023')
+    expect(formatPeriod({ year: 2015, month: null }, { year: 2019, month: null }, false, 'en')).toBe('2015 to 2019')
+    expect(formatPeriod(null, null, true, 'en')).toBe('present')
+  })
   it('never outputs dashes', () => {
     expect(formatPeriod({ year: 2015, month: 1 }, { year: 2019, month: 2 }, false)).not.toMatch(/[–—-]/)
   })

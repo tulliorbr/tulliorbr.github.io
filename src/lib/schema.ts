@@ -53,39 +53,72 @@ export const ProfileSchema = z.object({
   syncedAt: z.string().datetime().nullable(),
 })
 
+// Manual copy can be one string for every language or { pt, en }.
+const loc = (max: number) => z.union([noDash(max), z.object({ pt: noDash(max), en: noDash(max) })])
+
+const PetSchema = z.object({
+  name: noDash(30),
+  breed: loc(60),
+  photo: z.string().regex(/^[\w-]+\.(jpe?g|png)$/, 'foto precisa ser um arquivo .jpg, .jpeg ou .png em public/').nullable(),
+  bio: loc(600),
+  facts: z.array(z.object({ label: loc(40), value: loc(160) })).max(8),
+})
+
 export const SiteSchema = z.object({
-  phrase: noDash(140),
-  phraseHighlight: noDash(60),
-  intro: noDash(400),
-  mascotName: noDash(30),
+  phrase: loc(140),
+  phraseHighlight: loc(60),
+  intro: loc(400),
   email: z.string().email().max(120).nullable(),
   linkedinUrl: httpsUrl,
-  links: z.array(z.object({ label: noDash(40), url: httpsUrl })).max(10),
+  links: z.array(z.object({ label: loc(40), url: httpsUrl })).max(10),
+  pet: PetSchema,
 })
 
 const TechnologySchema = z.object({
   id: slug,
-  name: noDash(40),
-  group: noDash(40),
+  name: loc(40),
+  group: loc(40),
   links: z.array(slug).max(20),
-  note: noDash(160).optional(),
+  note: loc(160).optional(),
 })
 export const TechnologiesFileSchema = z.object({ technologies: z.array(TechnologySchema).max(120) })
 
 const ProjectSchema = z.object({
-  name: noDash(80),
+  name: loc(80),
   year: z.number().int().min(1990).max(2100).optional(),
-  summary: noDash(240),
-  description: noDash(1500).optional(),
-  url: httpsUrl.optional(),
-  repo: httpsUrl.optional(),
-  technologies: z.array(slug).max(20),
+  summary: loc(240),
+  description: loc(1500).optional(),
+  links: z.array(z.object({ label: loc(40), url: httpsUrl })).max(6).default([]),
+  // Screenshots live in public/projects/.
+  images: z
+    .array(z.object({ file: z.string().regex(/^projects\/[\w-]+\.(jpe?g|png|webp)$/, 'imagem precisa estar em public/projects/'), alt: loc(160) }))
+    .max(12)
+    .default([]),
+  technologies: z.array(slug).max(30),
 })
 export const ProjectsFileSchema = z.object({ projects: z.array(ProjectSchema).max(40) })
+
+export const LinkedinI18nSchema = z.object({
+  pairs: z.array(z.object({ pt: noDash(4000), en: noDash(4000) })).max(600),
+  keep: z.array(noDash(300)).max(400).default([]),
+})
 
 export type Experience = z.infer<typeof ExperienceSchema>
 export type Education = z.infer<typeof EducationSchema>
 export type Profile = z.infer<typeof ProfileSchema>
-export type Site = z.infer<typeof SiteSchema>
-export type Technology = z.infer<typeof TechnologySchema>
-export type Project = z.infer<typeof ProjectSchema>
+export type RawSite = z.infer<typeof SiteSchema>
+export type RawTechnology = z.infer<typeof TechnologySchema>
+export type RawProject = z.infer<typeof ProjectSchema>
+
+// What the renderers see: every Localized field already resolved to one language.
+type Resolve<T> = T extends string | { pt: string; en: string }
+  ? string
+  : T extends (infer U)[]
+    ? Resolve<U>[]
+    : T extends object
+      ? { [K in keyof T]: Resolve<T[K]> }
+      : T
+export type Site = Resolve<RawSite>
+export type Pet = Site['pet']
+export type Technology = Resolve<RawTechnology>
+export type Project = Resolve<RawProject>

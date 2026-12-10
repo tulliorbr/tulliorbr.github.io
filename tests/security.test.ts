@@ -9,13 +9,14 @@ const walk = (d: string): string[] =>
 const clientFiles = walk(join(root, 'src/ui')).concat(join(root, 'src/main.ts'))
 
 describe('content security policy', () => {
-  it('forbids inline and remote scripts', () => {
-    expect(CSP).toMatch(/script-src 'self'(;|$)/)
+  it('forbids inline scripts and every remote script but Google Tag Manager', () => {
+    expect(CSP).toMatch(/script-src 'self' https:\/\/www\.googletagmanager\.com(;|$)/)
+    expect(CSP).not.toContain('unsafe-inline')
     expect(CSP).not.toContain('unsafe-eval')
     expect(CSP).toContain("object-src 'none'")
     expect(CSP).toContain("base-uri 'self'")
     expect(CSP).toContain("form-action 'none'")
-    expect(CSP).toContain("connect-src 'self'")
+    expect(CSP).toContain("connect-src 'self' ")
   })
   it('is injected right after <head>', () => {
     const out = injectCsp('<html><head><title>x</title></head></html>')

@@ -66,6 +66,30 @@ Quando você edita algo no LinkedIn, o texto novo aparece como está até ganhar
 * Os textos do LinkedIn vão para o Claude como dados, numa tag que eles não conseguem fechar; o prompt manda ignorar instruções que apareçam ali.
 * Localmente: `npm run summarize` (precisa de `ANTHROPIC_API_KEY` ou `ant auth login` só se houver algo a gerar); `npm run summarize -- --all` reescreve todos os que não estão travados.
 
+## Analytics (Google Tag Manager)
+
+O container `GTM-K42V56Z6` é carregado por `public/gtm.js` (arquivo externo, a CSP proíbe script inline) e **só** em `tulliorauber.com`, `www.tulliorauber.com` e `tulliorbr.github.io`: local e preview não enviam nada.
+
+O site manda estes eventos para o `dataLayer` (`src/lib/analytics.ts`, `src/ui/analytics.ts`):
+
+| Evento | Detalhes |
+| --- | --- |
+| `froid_pet` | clique no Froid |
+| `froid_mood` | `mood`: happy, zoomies, sleepy |
+| `froid_secret_button`, `froid_secret_open` | `via`: button, double_click, typed_name |
+| `froid_zoomies` | digitou "auau" ou "woof" |
+| `social_click` | `network`: linkedin, github, instagram |
+| `contact_email_click`, `contact_email_copy` | |
+| `resume_download` | `file`: curriculo.pdf ou resume.pdf |
+| `project_open`, `project_link_click` | `project`, `link` |
+| `certificate_open`, `certificate_filter` | `issuer`, `certificate` |
+| `tech_view`, `tech_pick` | `view`, `tech` |
+| `nav_click` | `section`, `from`: header ou menu |
+| `theme_change`, `language_change` | `theme`, `lang` |
+
+Nunca vai texto digitado (a busca), e-mail ou URL com dados pessoais; os valores são curtos e sem caracteres de controle (testado).
+A CSP libera só `https://www.googletagmanager.com` para scripts e os domínios do Google Analytics para envio. Tags "HTML personalizado" do GTM não rodam (exigiriam `unsafe-inline`); use as tags nativas do GA4.
+
 ## Comandos
 
 ```bash
@@ -84,5 +108,5 @@ npm run knip       # garante que não há código morto
 * Token do Apify só existe no secret do GitHub; vai em header, nunca em URL ou log (testado).
 * Chave da Anthropic só existe no secret do GitHub, só no passo de resumos, e nunca chega ao site; erros da API mostram só o status HTTP (testado).
 * Todo texto do LinkedIn vira nó de texto (`textContent`), nunca HTML; o código cliente é verificado contra `innerHTML` e afins.
-* CSP restritiva em produção (`script-src 'self'`, sem inline, sem `eval`), `referrer` estrito.
+* CSP restritiva em produção (`script-src 'self'` mais só o Google Tag Manager, sem inline, sem `eval`), `referrer` estrito.
 * Foto: só do CDN `media.licdn.com`, só JPEG/PNG conferidos pelos bytes, máximo 2 MB, sem redirecionamentos.

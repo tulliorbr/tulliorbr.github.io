@@ -128,6 +128,8 @@ export type Mascot = {
   dispose: () => void
   trigger: (e: MoodEvent) => void
   onMood: (cb: (m: MoodState['mood']) => void) => void
+  /** Called on each click or tap that lands on the dog. */
+  onPet: (cb: () => void) => void
 }
 
 export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: boolean }): Mascot {
@@ -337,6 +339,7 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
   // ---- Interaction ----------------------------------------------------------
   let state = initialMood(performance.now())
   const moodListeners: ((m: MoodState['mood']) => void)[] = []
+  const petListeners: (() => void)[] = []
   const trigger = (e: MoodEvent) => {
     const prev = state.mood
     state = updateMood(state, e, performance.now())
@@ -379,6 +382,7 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     target.y = THREE.MathUtils.clamp(-((e.clientY - r.top) / r.height) * 2 + 1, -1.4, 1.4)
     trigger({ type: 'activity' })
     trigger({ type: 'pet' })
+    petListeners.forEach((cb) => cb())
   }
   window.addEventListener('pointermove', onMove, { passive: true })
   canvas.addEventListener('click', onClick)
@@ -481,6 +485,7 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
   return {
     trigger,
     onMood: (cb) => void moodListeners.push(cb),
+    onPet: (cb) => void petListeners.push(cb),
     dispose: () => {
       cancelAnimationFrame(raf)
       ro.disconnect()

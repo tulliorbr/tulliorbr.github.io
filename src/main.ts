@@ -23,6 +23,8 @@ import { burst, mountMagnetic } from './ui/fx/magnetic'
 import { mountNeural, type NeuralController } from './ui/neural/neural'
 import { mountTechSearch, renderTechInfo } from './ui/tech-search'
 import type { Mascot } from './ui/three/mascot'
+import { track } from './lib/analytics'
+import { mountAnalytics } from './ui/analytics'
 
 const baseProfile = loadProfile()
 const raw = loadRawContent()
@@ -76,6 +78,7 @@ let dog: Mascot | null = null
 $('[data-name]').textContent = baseProfile.name
 mountCursor()
 mountPaws()
+mountAnalytics(document)
 const refreshScroll = mountScrollFx()
 
 // ---- Render everything that speaks ---------------------------------------------
@@ -129,7 +132,10 @@ function render() {
   const info = renderTechInfo(t)
   const search = mountTechSearch(technologies, projects, t, {
     onQuery: (_q, found) => filterTechs(found),
-    onPick: (i) => focusTech(i),
+    onPick: (i) => {
+      track('tech_pick', { tech: technologies[i]?.name ?? '' })
+      focusTech(i)
+    },
   })
   const techSection = technologies.length
     ? h(
@@ -187,6 +193,7 @@ function render() {
     mountThemePicker($<HTMLButtonElement>('[data-theme-btn]'), themePanel, t, {
       onChange: (id) => {
         theme = id
+        track('theme_change', { theme: id })
         neural?.recolor()
         recolorTechList(flow)
         recolorCertifications(flow)
@@ -231,6 +238,7 @@ render()
 langBtn.addEventListener('click', () => {
   lang = lang === 'pt' ? 'en' : 'pt'
   storage.set(lang)
+  track('language_change', { lang })
   const url = new URL(location.href)
   url.searchParams.set('lang', lang)
   history.replaceState(null, '', url)
@@ -323,15 +331,16 @@ flow.addEventListener('click', (e) => {
 })
 
 // ---- Easter egg: Froid's secret file ------------------------------------------------
-function openPet() {
+function openPet(via: 'button' | 'double_click' | 'typed_name') {
   if (!petDialog || petDialog.open) return
+  track('froid_secret_open', { via })
   petDialog.showModal()
   dog?.trigger({ type: 'pet' })
   burst(innerWidth / 2 + scrollX, innerHeight * 0.4 + scrollY, ['💛', '🐾', '🦴'], 14)
 }
 document.addEventListener('click', (e) => {
   const target = e.target as Element
-  if (target.closest('[data-pet-open]')) return openPet()
+  if (target.closest('[data-pet-open]')) return openPet('button')
   // Close with the × or by clicking the blurred backdrop around the content.
   if (petDialog?.open && (target.closest('[data-close]') || target === petDialog)) petDialog.close()
 })
@@ -351,12 +360,15 @@ const dogPoint = () => {
   const r = dogCanvas.getBoundingClientRect()
   return [r.left + r.width / 2 + scrollX, r.top + r.height * 0.32 + scrollY] as const
 }
-dogCanvas.addEventListener('dblclick', openPet)
+dogCanvas.addEventListener('dblclick', () => openPet('double_click'))
 
 import('./ui/three/mascot')
   .then(({ createMascot }) => {
     dog = createMascot(dogCanvas, { reducedMotion })
+    dog.onPet(() => track('froid_pet'))
     dog.onMood((m) => {
+      // "curious" fires on every hover, too often to be worth counting.
+      if (m !== 'curious') track('froid_mood', { mood: m })
       const [x, y] = dogPoint()
       if (m === 'happy') {
         burst(x, y, ['💛', '🤍', '💛'], 7)
@@ -383,9 +395,10 @@ addEventListener('keydown', (e) => {
   typed = (typed + e.key.toLowerCase()).slice(-20)
   if (typed.endsWith(petName.toLowerCase())) {
     typed = ''
-    openPet()
+    openPet('typed_name')
   } else if (typed.endsWith('auau') || typed.endsWith('woof')) {
     typed = ''
+    track('froid_zoomies', { via: 'typed_word' })
     dog?.trigger({ type: 'zoomies' })
   }
 })

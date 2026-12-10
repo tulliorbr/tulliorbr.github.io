@@ -15,4 +15,10 @@ describe('styles', () => {
   it('does not paint the first letter of the bio in another color', () => {
     expect(css).not.toMatch(/about-text[^{]*::first-letter/)
   })
+  it('has no TR monogram and centers the header controls', () => {
+    const html = readFileSync(join(__dirname, '../index.html'), 'utf8')
+    expect(html).not.toMatch(/monogram/)
+    expect(css).not.toMatch(/\.monogram/)
+    expect(rules('.nav ').concat(rules('.nav{')).some((b) => /justify-content:\s*center/.test(b)) || /\.nav\s*\{[^}]*justify-content:\s*center/.test(css)).toBe(true)
+  })
 })

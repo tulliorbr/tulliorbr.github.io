@@ -1,0 +1,44 @@
+{
+  "summaries": [
+    {
+      "company": "Data4Company",
+      "start": "2025-09",
+      "summary": {
+        "pt": "Desenvolvo e mantenho sistemas e microsserviços de ETL para dados financeiros de BPOs, com foco em integridade, automação e processamento de grandes volumes. React, C# .NET 9, Python, PHP, Redis e Azure.",
+        "en": "I build and maintain ETL systems and microservices for financial data at BPO firms, focused on integrity, automation and large data volumes. React, C# .NET 9, Python, PHP, Redis and Azure."
+      }
+    },
+    {
+      "company": "IMPLY",
+      "start": "2023-11",
+      "summary": {
+        "pt": "Liderei o front-end do e-commerce de ingressos ElevenTickets: reescrevi a plataforma do zero, que já faturou mais de R$ 3 milhões, e trouxe para dentro de casa as integrações de analytics e pixels, cortando custos com terceiros. Vue, Nuxt, Pinia e Vuetify.",
+        "en": "I led the front-end of the ElevenTickets ticketing e-commerce: I rewrote the platform from scratch, which has generated more than R$ 3 million, and brought analytics and pixel integrations in-house, cutting contractor costs. Vue, Nuxt, Pinia and Vuetify."
+      }
+    },
+    {
+      "company": "AWRIGHT",
+      "start": "2023-08",
+      "summary": {
+        "pt": "Desenvolvi sites e sistemas sob medida de ponta a ponta, com React e TypeScript no front e APIs em C# e ASP.NET Core. Ajudei a entregar em 3 meses o MVP de um gestor de mega projetos para a CMPC.",
+        "en": "I built custom websites and systems end to end, with React and TypeScript on the front and C# and ASP.NET Core APIs. I helped deliver in 3 months the MVP of a mega project manager for CMPC."
+      }
+    },
+    {
+      "company": "MK Solutions",
+      "start": "2022-07",
+      "summary": {
+        "pt": "Participei da construção do MVP de um ERP com React, TypeScript, Next.js e Redux, em times ágeis com Scrum e Kanban.",
+        "en": "I helped build the MVP of an ERP with React, TypeScript, Next.js and Redux, in agile teams using Scrum and Kanban."
+      }
+    },
+    {
+      "company": "MK Solutions",
+      "start": "2021-10",
+      "summary": {
+        "pt": "Suporte técnico remoto a provedores de internet, com instalação de ERP e Radius em servidores Linux e configuração de concentradores, DNS e certificados SSL.",
+        "en": "Remote technical support for internet providers, installing ERP and Radius on Linux servers and configuring network concentrators, DNS and SSL certificates."
+      }
+    }
+  ]
+}

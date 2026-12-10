@@ -1,4 +1,5 @@
-import { formatPeriod } from '../lib/dates'
+import { buildGraph } from '../lib/graph'
+import { formatPeriod, formatSyncMonth } from '../lib/dates'
 import { groupExperience } from '../lib/group'
 import type { Profile, Project, Technology } from '../lib/schema'
 import type { UIStrings } from '../i18n/ui'
@@ -113,7 +114,11 @@ export function renderEducation(profile: Profile, t: UIStrings): HTMLElement | n
 export function renderTechList(techs: Technology[], projects: Project[], t: UIStrings): HTMLElement {
   const groups = [...new Set(techs.map((x) => x.group))]
   const colorOf = groupColors(groups)
-  const usedIn = (id: string) => projects.filter((p) => p.technologies.includes(id)).map((p) => p.name)
+  const graph = buildGraph(techs)
+  // Names in a description are buttons: they lead to the related technology or project.
+  const goTech = (i: number) => h('button', { type: 'button', class: 'tech-jump', 'data-goto-tech': techs[i]!.id }, techs[i]!.name)
+  const goProject = (pi: number) => h('button', { type: 'button', class: 'tech-jump', 'data-open-project': pi }, projects[pi]!.name)
+  const joined = (items: HTMLElement[]) => items.flatMap((b, k) => (k ? [', ', b] : [b]))
   return h(
     'div',
     { class: 'tech-list' },
@@ -127,15 +132,18 @@ export function renderTechList(techs: Technology[], projects: Project[], t: UISt
           'ul',
           {},
           techs
-            .filter((x) => x.group === g)
-            .map((x) => {
-              const projs = usedIn(x.id)
+            .map((x, i) => ({ x, i }))
+            .filter(({ x }) => x.group === g)
+            .map(({ x, i }) => {
+              const projs = projects.flatMap((p, pi) => (p.technologies.includes(x.id) ? [goProject(pi)] : []))
+              const related = (graph.neighbors[i] ?? []).filter((n) => techs[n]!.group !== g).map(goTech)
               return h(
                 'li',
-                {},
+                { 'data-tech-id': x.id, 'data-i': i, tabindex: '-1' },
                 h('span', { class: 'tech-name' }, x.name),
                 x.note ? h('span', { class: 'tech-note' }, x.note) : null,
-                projs.length ? h('span', { class: 'tech-note' }, t.techUsedIn, projs.join(', ')) : null,
+                related.length ? h('span', { class: 'tech-note' }, t.techConnects, ...joined(related)) : null,
+                projs.length ? h('span', { class: 'tech-note' }, t.techUsedIn, ...joined(projs)) : null,
               )
             }),
         ),
@@ -184,9 +192,7 @@ export function renderProjects(projects: Project[], techs: Technology[], t: UISt
 }
 
 export function renderResume(profile: Profile, file: { href: string; filename: string }, t: UIStrings): HTMLElement {
-  const when = profile.syncedAt
-    ? new Date(profile.syncedAt).toLocaleDateString(t.dateLocale, { day: '2-digit', month: 'long', year: 'numeric' })
-    : null
+  const when = formatSyncMonth(profile.syncedAt)
   const button = localLink(
     file.href,
     { class: 'download', download: file.filename, 'data-magnetic': '', 'data-cursor': t.resumeCursor },

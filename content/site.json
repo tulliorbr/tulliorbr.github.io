@@ -8,11 +8,16 @@
     "pt": "Desenvolvedor full stack apaixonado por interfaces bem cuidadas, APIs sólidas e uma pitada de IA. Role para conhecer minha trajetória, ou fique por aqui brincando com o Froid.",
     "en": "Full stack developer who loves polished interfaces, solid APIs and a pinch of AI. Scroll to see my journey, or stay a while and play with Froid."
   },
-  "email": null,
+  "resumeAbout": {
+    "pt": "Desenvolvedor full stack desde 2021, com promoções constantes ao longo da carreira. Construo interfaces com React, Vue e TypeScript e APIs com C#, Node e Python, sempre com foco em quem usa o produto e em aprender a próxima tecnologia.",
+    "en": "Full stack developer since 2021, with steady promotions throughout my career. I build interfaces with React, Vue and TypeScript and APIs with C#, Node and Python, always focused on the people using the product and on learning the next technology."
+  },
+  "email": "raubert@outlook.com",
   "linkedinUrl": "https://www.linkedin.com/in/tulliorrauber/",
   "links": [
     { "label": "LinkedIn", "url": "https://www.linkedin.com/in/tulliorrauber/" },
-    { "label": "GitHub", "url": "https://github.com/tulliorbr" }
+    { "label": "GitHub", "url": "https://github.com/tulliorbr" },
+    { "label": "Instagram", "url": "https://www.instagram.com/raubertullio/" }
   ],
   "pet": {
     "name": "Froid",

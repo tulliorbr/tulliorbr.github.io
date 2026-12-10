@@ -23,3 +23,9 @@ export function isLinkedinProfileUrl(input: unknown): boolean {
   const u = new URL(href)
   return /^([a-z]{2,3}\.|www\.)?linkedin\.com$/.test(u.hostname) && /^\/in\/[A-Za-z0-9\-_%]+\/?$/.test(u.pathname)
 }
+
+/** mailto: link for one plain address, or null. No query, headers or line breaks can get in. */
+export function mailtoHref(input: unknown): string | null {
+  if (typeof input !== 'string' || input.length > 120) return null
+  return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(input) ? `mailto:${input}` : null
+}

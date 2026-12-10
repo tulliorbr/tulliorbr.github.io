@@ -27,6 +27,25 @@ describe('renderResumePdf', () => {
     expect(text).not.toMatch(/[\u2013\u2014]/)
   })
 
+  it('shows only the written summary of each experience, never the LinkedIn text', async () => {
+    const summaries = [{ company: 'Data4Company', start: '2024-01', summary: 'Resumo curto do cargo.' }]
+    const text = pdfText(await renderResumePdf({ profile: { ...profile, syncedAt: null }, ...content, summaries }, { compress: false }))
+    expect(text).toContain('Resumo curto do cargo.')
+    expect(text).not.toContain('Pipelines em Python')
+    expect(text).not.toContain('Modelagem dimensional')
+    // The other role has no summary yet: it shows title and period, and no description at all.
+    expect(text).toContain('Analista de BI')
+    expect(text).not.toContain('onerror')
+  })
+
+  it('uses the short written about, never the LinkedIn about', async () => {
+    const linkedinAbout = 'Texto longo copiado do LinkedIn sobre mim.'
+    const site = { ...content.site, resumeAbout: 'Resumo curto sobre mim.' }
+    const text = pdfText(await renderResumePdf({ profile: { ...profile, about: linkedinAbout, syncedAt: null }, ...content, site }, { compress: false }))
+    expect(text).toContain('Resumo curto sobre mim.')
+    expect(text).not.toContain('copiado do LinkedIn')
+  })
+
   it('has an English version', async () => {
     const buf = await renderResumePdf({ profile: { ...profile, syncedAt: null }, ...loadContent('en'), lang: 'en' }, { compress: false })
     const text = pdfText(buf)

@@ -40,6 +40,7 @@ Fluxo (`.github/workflows/site.yml`):
 | `content/technologies.json` | neurônios: `id`, `name`, `group` (cor), `links` (sinapses com outras tecnologias), `note` |
 | `content/projects.json` | projetos: `name`, `year`, `summary`, `description`, `links` (`label` + `url`), `images`, `technologies` (ids) |
 | `content/linkedin-i18n.json` | traduções dos textos que vêm do LinkedIn (veja abaixo) |
+| `content/experience-summaries.json` | resumo curto (PT/EN) de cada experiência, usado no PDF do currículo |
 
 Todo texto manual aceita uma string (igual nos dois idiomas) ou `{ "pt": "...", "en": "..." }`.
 Os testes recusam ids inexistentes, links que não sejam `https`, e travessões.
@@ -54,6 +55,8 @@ cada item de `pairs` é `{ "pt": "...", "en": "..." }`: se o texto do LinkedIn f
 o site mostra o lado do idioma escolhido. `keep` lista textos iguais nos dois idiomas (nomes de tecnologias).
 Quando você edita algo no LinkedIn, o texto novo aparece como está até ganhar um par; `npm run i18n` lista o que falta.
 
+**Resumos no currículo:** o PDF nunca copia textos do LinkedIn. O "Sobre" do PDF vem de `resumeAbout` em `content/site.json`, e cada experiência usa o resumo de `content/experience-summaries.json`, achado pela empresa e pelo mês de início (`"2025-09"`). Uma experiência nova sem resumo aparece no PDF só com cargo, empresa e período, e `npm run i18n` avisa qual falta.
+
 ## Comandos
 
 ```bash
@@ -62,7 +65,7 @@ npm run dev        # gera o PDF e abre o site local
 npm test           # testes (lógica, segurança, conteúdo, PDF, DOM)
 npm run sync       # precisa de APIFY_TOKEN no ambiente; use -- --force para aceitar perfil sem experiências
 npm run build      # gera dist/ com os PDFs
-npm run i18n       # textos do LinkedIn sem tradução
+npm run i18n       # textos do LinkedIn sem tradução e experiências sem resumo
 npm run knip       # garante que não há código morto
 ```
 

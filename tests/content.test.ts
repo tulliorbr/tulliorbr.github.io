@@ -77,3 +77,13 @@ describe('validateContent', () => {
     expect(() => validateContent(c)).toThrow(/travess/i)
   })
 })
+
+describe('resume about', () => {
+  it('has a short written about in both languages for the PDF', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const about = loadContent(lang).site.resumeAbout
+      expect(about.length).toBeGreaterThan(40)
+      expect(about.length).toBeLessThanOrEqual(500)
+    }
+  })
+})

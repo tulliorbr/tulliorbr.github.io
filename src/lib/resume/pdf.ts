@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit'
-import { formatPeriod } from '../dates'
+import { formatPeriod, formatSyncMonth } from '../dates'
 import { groupExperience } from '../group'
+import { summaryFor } from '../summaries'
 import { pdfSafe } from '../text'
 import type { Content } from '../content'
 import type { Profile } from '../schema'
@@ -15,7 +16,7 @@ const LABELS = {
   en: {
     resume: 'Resume', about: 'About', experience: 'Experience', education: 'Education', certifications: 'Certifications',
     languages: 'Languages', technologies: 'Technologies', skills: 'Skills', locale: 'en-US',
-    stamp: (d: string) => `Generated automatically from LinkedIn on ${d}.`, stampAuto: 'Generated automatically from LinkedIn.',
+    stamp: (d: string) => `Generated automatically from LinkedIn in ${d}.`, stampAuto: 'Generated automatically from LinkedIn.',
   },
 } satisfies Record<Lang, unknown>
 
@@ -24,7 +25,7 @@ const SOFT = '#5b5668'
 const ACCENT = '#c98a3d'
 const M = 54
 
-export type ResumeInput = Pick<Content, 'site' | 'technologies'> & { profile: Profile; photo?: Uint8Array | null; lang?: Lang }
+export type ResumeInput = Pick<Content, 'site' | 'technologies' | 'summaries'> & { profile: Profile; photo?: Uint8Array | null; lang?: Lang }
 
 export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean } = {}): Promise<Buffer> {
   const { profile, site, technologies, photo } = input
@@ -73,9 +74,10 @@ export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean }
     doc.y = Math.max(doc.y, top + 80)
   }
 
-  if (profile.about) {
+  // Only the short written about, never the LinkedIn text.
+  if (site.resumeAbout) {
     heading(L.about)
-    body(profile.about)
+    body(site.resumeAbout)
   }
 
   if (profile.experience.length) {
@@ -88,7 +90,9 @@ export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean }
         const meta = [when, r.employmentType, r.location].filter(Boolean).join('   •   ')
         doc.font('Helvetica-Bold').fontSize(9.5).fillColor(INK).text(t(r.title), M + 10, doc.y + 2, { width: W - 10 })
         if (meta) doc.font('Helvetica').fontSize(8.5).fillColor(ACCENT).text(t(meta), { width: W - 10 })
-        if (r.description) body(r.description, { width: W - 10, indent: 0 }).x = M
+        // Only the written summary, never the LinkedIn description.
+        const summary = summaryFor(input.summaries, { company: g.company, start: r.start })
+        if (summary) body(summary, { width: W - 10, indent: 0 }).x = M
         doc.x = M
         doc.moveDown(0.35)
       }
@@ -127,9 +131,8 @@ export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean }
   }
 
   doc.moveDown(1.5)
-  const stamp = profile.syncedAt
-    ? L.stamp(new Date(profile.syncedAt).toLocaleDateString(L.locale, { timeZone: 'America/Sao_Paulo' }))
-    : L.stampAuto
+  const month = formatSyncMonth(profile.syncedAt)
+  const stamp = month ? L.stamp(month) : L.stampAuto
   doc.font('Helvetica-Oblique').fontSize(7.5).fillColor('#9a94a6').text(t(stamp), M, doc.y, { width: W })
 
   doc.end()

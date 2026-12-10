@@ -6,23 +6,28 @@ import './styles.css'
 import { loadRawContent, localizeContent } from './lib/content'
 import { loadProfile } from './lib/profile'
 import { detectLang, type Lang } from './lib/i18n'
+import { formatSyncMonth } from './lib/dates'
 import { translateProfile } from './lib/translate'
 import { UI, type UIStrings } from './i18n/ui'
-import { h, link } from './ui/dom'
+import { h } from './ui/dom'
 import { renderAbout, renderEducation, renderExperience, renderProjects, renderResume, renderTechList } from './ui/sections'
 import { renderPetDialog } from './ui/pet'
 import { mountMenu, renderMenu } from './ui/menu'
+import { renderContact } from './ui/contact'
 import { mountCursor } from './ui/fx/cursor'
 import { mountPaws } from './ui/fx/paws'
 import { mountReveal, mountScrollFx } from './ui/fx/reveal'
 import { burst, mountMagnetic } from './ui/fx/magnetic'
-import { mountNeural } from './ui/neural/neural'
+import { mountNeural, type NeuralController } from './ui/neural/neural'
+import { mountTechSearch, renderTechInfo } from './ui/tech-search'
 import type { Mascot } from './ui/three/mascot'
 
 const baseProfile = loadProfile()
 const raw = loadRawContent()
 const petName = raw.site.pet.name
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+/** The neural network of the current render, so search can drive it. */
+let neural: NeuralController | null = null
 // Phones and tablets: no hover, so copy and defaults change.
 const touch = matchMedia('(hover: none), (pointer: coarse)').matches
 const narrow = matchMedia('(max-width: 760px)').matches
@@ -61,7 +66,6 @@ let dog: Mascot | null = null
 
 // ---- Static bits that never change with the language ---------------------------
 $('[data-name]').textContent = baseProfile.name
-$('[data-monogram]').textContent = baseProfile.name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('')
 mountCursor()
 mountPaws()
 const refreshScroll = mountScrollFx()
@@ -99,7 +103,6 @@ function render() {
   pageTitle = document.title = t.docTitle(profile.name)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t.docDescription(profile.name))
   $('.skip').textContent = t.skip
-  $('[data-monogram]').setAttribute('aria-label', t.home)
   nav.setAttribute('aria-label', t.navAria)
   $('[data-by]').textContent = t.by
   $('[data-dog]').setAttribute('aria-label', t.dogAria(petName))
@@ -115,6 +118,11 @@ function render() {
 
   // Sections
   const pdfName = `${t.resumePrefix}-${profile.name.normalize('NFD').replace(/[^\w\s]/g, '').trim().replace(/\s+/g, '-')}.pdf`
+  const info = renderTechInfo(t)
+  const search = mountTechSearch(technologies, projects, t, {
+    onQuery: (_q, found) => filterTechs(found),
+    onPick: (i) => focusTech(i),
+  })
   const techSection = technologies.length
     ? h(
         'section',
@@ -132,6 +140,8 @@ function render() {
             h('button', { type: 'button', 'data-view-btn': 'list', 'aria-pressed': String(techView === 'list') }, h('span', { 'aria-hidden': 'true' }, '☰ '), t.techViewList),
           ),
         ),
+        h('div', { class: 'tech-tools', 'data-reveal': '' }, search, info.button),
+        info.panel,
         h('div', { class: 'neural-stage', 'data-neural': '' }),
         renderTechList(technologies, projects, t),
       )
@@ -163,11 +173,10 @@ function render() {
   cleanups.push(mountMenu($<HTMLButtonElement>('[data-menu]'), menu, t))
 
   // Footer
-  const links = site.links.map((l) => link(l.url, l.label)).filter((a): a is HTMLAnchorElement => !!a)
-  const synced = profile.syncedAt ? t.footSynced(new Date(profile.syncedAt).toLocaleDateString(t.dateLocale)) : t.footSyncedAuto
+  const syncMonth = formatSyncMonth(profile.syncedAt)
+  const synced = syncMonth ? t.footSynced(syncMonth) : t.footSyncedAuto
   foot.replaceChildren(
-    h('p', { class: 'foot-big' }, t.footTalk[0], h('em', {}, t.footTalk[1]), t.footTalk[2]),
-    h('p', { class: 'foot-links' }, links, site.email ? h('span', {}, site.email) : null),
+    renderContact(site, t),
     h(
       'p',
       { class: 'foot-small' },
@@ -183,8 +192,16 @@ function render() {
   // Effects bound to the new nodes
   cleanups.push(mountReveal(flow, reducedMotion))
   mountMagnetic(flow)
+  mountMagnetic(foot)
   const neuralRoot = flow.querySelector<HTMLElement>('[data-neural]')
-  if (neuralRoot) cleanups.push(mountNeural(neuralRoot, technologies, projects, { reducedMotion, t: { ...t, techHint: touch ? t.techHintTouch : t.techHint } }))
+  neural = neuralRoot
+    ? mountNeural(neuralRoot, technologies, projects, {
+        reducedMotion,
+        t: { ...t, techHint: touch ? t.techHintTouch : t.techHint },
+        onProject: openProject,
+      })
+    : null
+  if (neural) cleanups.push(neural.destroy)
   refreshScroll()
 }
 render()
@@ -216,6 +233,60 @@ flow.addEventListener('click', (e) => {
   // List items start hidden until revealed; reveal them right away when the list opens.
   section.querySelectorAll('.tech-list [data-reveal]').forEach((el) => el.classList.add('in'))
   refreshScroll()
+})
+
+// ---- Technologies: search and navigation ----------------------------------------------
+const scrollBehavior = (): ScrollBehavior => (reducedMotion ? 'auto' : 'smooth')
+
+/** Search results: the network dims the rest, the list hides it. null shows everything. */
+function filterTechs(found: number[] | null) {
+  neural?.highlight(found)
+  const keep = found ? new Set(found) : null
+  flow.querySelectorAll<HTMLElement>('.tech-list li[data-i]').forEach((li) => {
+    li.hidden = keep !== null && !keep.has(Number(li.dataset.i))
+  })
+  flow.querySelectorAll<HTMLElement>('.tech-group').forEach((g) => {
+    g.hidden = !g.querySelector('li[data-i]:not([hidden])')
+  })
+  flow.querySelectorAll('.tech-list [data-reveal]').forEach((el) => el.classList.add('in'))
+}
+
+/** Bring a technology into view in whichever view is open. */
+function focusTech(i: number) {
+  if (techView === 'net' && neural) {
+    neural.select(i)
+    flow.querySelector('.neural-canvas')?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
+    return
+  }
+  const li = flow.querySelector<HTMLElement>(`.tech-list li[data-i="${i}"]`)
+  if (!li) return
+  if (li.hidden) filterTechs(null)
+  li.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
+  li.focus({ preventScroll: true })
+  li.classList.remove('flash')
+  void li.offsetWidth // restart the highlight animation
+  li.classList.add('flash')
+}
+
+/** Open a project drawer and scroll to it. */
+function openProject(index: number) {
+  const btn = flow.querySelectorAll<HTMLButtonElement>('#projetos .project-toggle')[index]
+  if (!btn) return
+  if (btn.getAttribute('aria-expanded') !== 'true') btn.click()
+  btn.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  btn.focus({ preventScroll: true })
+}
+
+// Names inside the list descriptions lead to other technologies and projects.
+flow.addEventListener('click', (e) => {
+  const target = e.target as Element
+  if (!target.closest('.tech-list')) return
+  const tech = target.closest<HTMLElement>('[data-goto-tech]')
+  const proj = target.closest<HTMLElement>('[data-open-project]')
+  if (tech) {
+    const i = [...flow.querySelectorAll<HTMLElement>('.tech-list li[data-tech-id]')].find((li) => li.dataset.techId === tech.dataset.gotoTech)
+    if (i) focusTech(Number(i.dataset.i))
+  } else if (proj) openProject(Number(proj.dataset.openProject))
 })
 
 // Projects open and close like drawers.

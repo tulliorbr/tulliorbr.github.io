@@ -59,3 +59,13 @@ export function formatPeriod(start: YearMonth | null, end: YearMonth | null, cur
   }
   return start ? fmt(start, lang) : end ? fmt(end, lang) : ''
 }
+
+/** Month and year of the last LinkedIn sync, as "12/2026", in Brazil time. */
+export function formatSyncMonth(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', month: '2-digit', year: 'numeric' }).formatToParts(d)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value
+  return `${get('month')}/${get('year')}`
+}

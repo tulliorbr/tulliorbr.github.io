@@ -40,8 +40,13 @@ export function mountNeural(
   root: HTMLElement,
   techs: Technology[],
   projects: Project[],
-  opts: { reducedMotion: boolean; t: Pick<UIStrings, 'techTitle' | 'techHint' | 'techConnects' | 'techUsedIn'> },
-): () => void {
+  opts: {
+    reducedMotion: boolean
+    t: Pick<UIStrings, 'techTitle' | 'techHint' | 'techConnects' | 'techUsedIn'>
+    /** Called when a project name in the description is chosen. */
+    onProject?: (index: number) => void
+  },
+): NeuralController {
   const graph = buildGraph(techs)
   const groups = [...new Set(techs.map((t) => t.group))]
   const colorOf = groupColors(groups)
@@ -133,6 +138,10 @@ export function mountNeural(
   const mouse = { x: -9999, y: -9999, inside: false, down: false, lastX: 0, dragged: 0 }
   let hover: number | null = null
   let selected: number | null = null
+  /** Search matches: everything else dims. null means no search. */
+  let matches: Set<number> | null = null
+  /** Turn the network so a chosen neuron faces the viewer. */
+  let targetYaw: number | null = null
   const pulses: Pulse[] = []
   const dust = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), z: rnd(), v: 0.2 + rnd() * 0.6 }))
 
@@ -173,19 +182,47 @@ export function mountNeural(
     caption.replaceChildren()
     if (i === null) return
     const t = techs[i]!
-    const related = (graph.neighbors[i] ?? []).map((n) => techs[n]!.name)
-    const usedIn = projects.filter((p) => p.technologies.includes(t.id)).map((p) => p.name)
+    const related = (graph.neighbors[i] ?? []).map((n) =>
+      h('button', { type: 'button', class: 'neural-cap-link', 'data-goto-tech': techs[n]!.id }, techs[n]!.name),
+    )
+    const usedIn = projects.flatMap((p, pi) =>
+      p.technologies.includes(t.id) ? [h('button', { type: 'button', class: 'neural-cap-link', 'data-open-project': pi }, p.name)] : [],
+    )
+    const joined = (items: HTMLElement[]) => items.flatMap((b, k) => (k ? [', ', b] : [b]))
     caption.style.setProperty('--c', colorOf(t.group))
     caption.append(
       ...[
       h('p', { class: 'neural-cap-group' }, t.group),
       h('p', { class: 'neural-cap-name' }, t.name),
       t.note ? h('p', { class: 'neural-cap-note' }, t.note) : null,
-      related.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, opts.t.techConnects), related.join(', ')) : null,
-      usedIn.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, opts.t.techUsedIn), usedIn.join(', ')) : null,
+      related.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, opts.t.techConnects), ...joined(related)) : null,
+      usedIn.length ? h('p', { class: 'neural-cap-line' }, h('span', {}, opts.t.techUsedIn), ...joined(usedIn)) : null,
       ].filter((n): n is HTMLParagraphElement => !!n),
     )
   }
+
+  const select = (i: number | null, turn = false) => {
+    selected = i
+    if (i !== null) {
+      fire(i, 2)
+      if (turn) {
+        const [x0, , z0] = neurons[i]!.base
+        targetYaw = Math.atan2(x0, z0)
+      }
+    }
+    describe(i)
+  }
+  caption.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button')
+    if (!btn) return
+    if (btn.dataset.gotoTech !== undefined) {
+      const i = techs.findIndex((x) => x.id === btn.dataset.gotoTech)
+      if (i >= 0) {
+        select(i, true)
+        caption.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+      }
+    } else if (btn.dataset.openProject !== undefined) opts.onProject?.(Number(btn.dataset.openProject))
+  })
 
   // ---- Input --------------------------------------------------------------
   const local = (e: PointerEvent) => {
@@ -211,6 +248,7 @@ export function mountNeural(
       const dx = x - mouse.lastX
       yawVel = dx * 0.006
       yaw += dx * 0.006
+      targetYaw = null
       mouse.dragged += Math.abs(dx)
     }
     mouse.x = x
@@ -240,9 +278,8 @@ export function mountNeural(
     if (mouse.dragged > 6) return
     const [x, y] = local(e)
     const p = pick(x, y)
-    selected = p === selected ? null : p
-    if (p !== null) fire(p, 2)
-    describe(selected ?? hover)
+    select(p === selected ? null : p)
+    if (selected === null) describe(hover)
   }
   const onLeave = () => {
     mouse.inside = false
@@ -256,11 +293,7 @@ export function mountNeural(
   canvas.addEventListener('pointerleave', onLeave)
   keyboard.addEventListener('focusin', (e) => {
     const i = Number((e.target as HTMLElement).dataset.i)
-    if (Number.isInteger(i)) {
-      selected = i
-      fire(i, 2)
-      describe(i)
-    }
+    if (Number.isInteger(i)) select(i, true)
   })
   keyboard.addEventListener('click', (e) => {
     const i = Number((e.target as HTMLElement).dataset.i)
@@ -322,8 +355,14 @@ export function mountNeural(
     if (!visible || !W) return
     const t = now / 1000
 
-    if (!mouse.down) {
-      const idle = opts.reducedMotion ? 0 : 0.12
+    if (targetYaw !== null && !mouse.down) {
+      // Shortest way round to the chosen neuron.
+      const diff = Math.atan2(Math.sin(targetYaw - yaw), Math.cos(targetYaw - yaw))
+      yaw += diff * Math.min(1, dt * 4)
+      yawVel = 0
+      if (Math.abs(diff) < 0.002) targetYaw = null
+    } else if (!mouse.down) {
+      const idle = opts.reducedMotion || selected !== null ? 0 : 0.12
       yawVel += (idle - yawVel) * 0.02
       yaw += yawVel * dt
     }
@@ -446,7 +485,9 @@ export function mountNeural(
       const lit = isLit(i)
       const focus = (selected ?? hover) === i
       const r = (n.tech === null ? 2.2 : 4.5) * n.scale * (1 + n.charge * 0.6 + (focus ? 0.5 : 0))
-      const alpha = n.tech === null ? 0.25 + depth * 0.35 : 0.45 + depth * 0.55
+      const dim = matches !== null && (n.tech === null || !matches.has(n.tech)) && !focus
+      const hit = matches !== null && n.tech !== null && matches.has(n.tech)
+      const alpha = (n.tech === null ? 0.25 + depth * 0.35 : 0.45 + depth * 0.55) * (dim ? 0.18 : 1)
 
       ctx.strokeStyle = withAlpha(n.color, alpha * (0.35 + n.charge * 0.6 + (lit ? 0.3 : 0)))
       ctx.lineWidth = n.tech === null ? 0.6 : 1
@@ -481,10 +522,10 @@ export function mountNeural(
       // Names on the far side stay hidden until lit, so the front reads clearly.
       // Small screens show only the closest names, so they never pile up.
       const front = W < 600 ? 0.62 : 0.42
-      if (n.tech !== null && (focus || lit || depth > front)) {
+      if (n.tech !== null && (focus || hit || (!dim && (lit || depth > front)))) {
         const size = Math.round(11 + n.scale * 3 + (focus ? 4 : 0))
         ctx.font = `${focus || lit ? 700 : 500} ${size}px "Manrope Variable", system-ui, sans-serif`
-        ctx.fillStyle = `rgba(243,237,228,${focus ? 1 : lit ? 0.95 : (depth - front) * 1.6 + 0.1})`
+        ctx.fillStyle = `rgba(243,237,228,${focus || hit ? 1 : lit ? 0.95 : (depth - front) * 1.6 + 0.1})`
         ctx.textBaseline = 'middle'
         const name = techs[n.tech]!.name
         const spot = labelSide({ x: n.sx, r, width: ctx.measureText(name).width, canvas: W })
@@ -496,11 +537,25 @@ export function mountNeural(
   }
   raf = requestAnimationFrame(frame)
 
-  return () => {
-    cancelAnimationFrame(raf)
-    ro.disconnect()
-    io.disconnect()
+  return {
+    destroy() {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      io.disconnect()
+    },
+    select: (i) => select(i, true),
+    highlight(found) {
+      matches = found ? new Set(found) : null
+    },
   }
+}
+
+export type NeuralController = {
+  destroy(): void
+  /** Focus a technology: it lights up, turns to the front and its description shows. */
+  select(index: number): void
+  /** Keep only these technologies bright (search results); null shows everything. */
+  highlight(indices: number[] | null): void
 }
 
 const halos = new Map<string, HTMLCanvasElement>()

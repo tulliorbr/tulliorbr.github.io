@@ -136,6 +136,21 @@ describe('sections', () => {
     expect(el.querySelector('.card')).toBeNull()
   })
 
+  it('lets you navigate from a description to related technologies and projects', () => {
+    const techs = [
+      { id: 'ts', name: 'TypeScript', group: 'Linguagens', links: ['react'] },
+      { id: 'react', name: 'React', group: 'Front-end', links: [] },
+    ]
+    const el = renderTechList(techs, [{ name: 'App', summary: 's', technologies: ['ts'], links: [], images: [] }], t)
+    const ts = el.querySelector('[data-tech-id="ts"]')!
+    const goto = ts.querySelector<HTMLButtonElement>('button[data-goto-tech]')!
+    expect(goto.textContent).toBe('React')
+    expect(goto.dataset.gotoTech).toBe('react')
+    const proj = ts.querySelector<HTMLButtonElement>('button[data-open-project]')!
+    expect(proj.textContent).toBe('App')
+    expect(proj.dataset.openProject).toBe('0')
+  })
+
   it('escapes technology names in the list', () => {
     const el = renderTechList([{ id: 'x', name: XSS, group: 'g', links: [] }], [], t)
     expect(el.querySelector('img,script')).toBeNull()

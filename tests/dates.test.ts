@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseLinkedinDate, formatPeriod } from '../src/lib/dates'
+import { parseLinkedinDate, formatPeriod, formatSyncMonth } from '../src/lib/dates'
 
 describe('parseLinkedinDate', () => {
   it('parses month and year in English', () => {
@@ -49,5 +49,20 @@ describe('formatPeriod', () => {
   })
   it('never outputs dashes', () => {
     expect(formatPeriod({ year: 2015, month: 1 }, { year: 2019, month: 2 }, false)).not.toMatch(/[–—-]/)
+  })
+})
+
+describe('formatSyncMonth', () => {
+  it('shows only month and year of the last sync', () => {
+    expect(formatSyncMonth('2026-12-09T15:00:00.000Z')).toBe('12/2026')
+    expect(formatSyncMonth('2026-03-15T12:00:00.000Z')).toBe('03/2026')
+  })
+  it('uses Brazil time, so a sync late on the last day stays in its month', () => {
+    // 01:30 UTC on Jan 1 is still Dec 31 in São Paulo.
+    expect(formatSyncMonth('2027-01-01T01:30:00.000Z')).toBe('12/2026')
+  })
+  it('returns null for a missing or broken date', () => {
+    expect(formatSyncMonth(null)).toBeNull()
+    expect(formatSyncMonth('not a date')).toBeNull()
   })
 })

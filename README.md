@@ -21,16 +21,18 @@ Fluxo (`.github/workflows/site.yml`):
 
 1. Chama o Apify, normaliza e valida os dados (zod), remove travessões, descarta URLs inseguras.
 2. Se a leitura vier quebrada (sem nome, sem experiências quando antes havia, erro HTTP), **nada é sobrescrito** e o job falha (você recebe e-mail do GitHub).
-3. Se algo mudou, commita `data/linkedin.json` (e a foto) e publica.
-4. Lista no log os textos novos do LinkedIn que ainda não têm tradução (`npm run i18n`).
-5. O build regenera os dois PDFs e publica no GitHub Pages.
+3. O Claude reescreve os resumos do currículo que ficaram desatualizados (veja abaixo).
+4. Se algo mudou, commita `data/linkedin.json`, a foto e `content/experience-summaries.json`, e publica.
+5. Lista no log os textos novos do LinkedIn que ainda não têm tradução (`npm run i18n`).
+6. O build regenera os dois PDFs e publica no GitHub Pages.
 
 ## Configuração (uma vez)
 
 1. Crie uma conta grátis em <https://apify.com> e copie o token em *Settings → API & Integrations*.
 2. No GitHub: *Settings → Secrets and variables → Actions → New repository secret*: `APIFY_TOKEN`.
-3. *Settings → Pages → Source: GitHub Actions*.
-4. Rode o workflow **LinkedIn sync e deploy** manualmente (*Actions → Run workflow*) para a primeira leitura.
+3. No mesmo lugar, crie o secret `ANTHROPIC_API_KEY` com uma chave do <https://platform.claude.com> (*API keys*).
+4. *Settings → Pages → Source: GitHub Actions*.
+5. Rode o workflow **LinkedIn sync e deploy** manualmente (*Actions → Run workflow*) para a primeira leitura.
 
 ## Editando o conteúdo manual
 
@@ -40,7 +42,7 @@ Fluxo (`.github/workflows/site.yml`):
 | `content/technologies.json` | neurônios: `id`, `name`, `group` (cor), `links` (sinapses com outras tecnologias), `note` |
 | `content/projects.json` | projetos: `name`, `year`, `summary`, `description`, `links` (`label` + `url`), `images`, `technologies` (ids) |
 | `content/linkedin-i18n.json` | traduções dos textos que vêm do LinkedIn (veja abaixo) |
-| `content/experience-summaries.json` | resumo curto (PT/EN) de cada experiência, usado no PDF do currículo |
+| `content/experience-summaries.json` | "Sobre" e resumo curto (PT/EN) de cada experiência, usados no PDF do currículo (gerados pelo Claude) |
 
 Todo texto manual aceita uma string (igual nos dois idiomas) ou `{ "pt": "...", "en": "..." }`.
 Os testes recusam ids inexistentes, links que não sejam `https`, e travessões.
@@ -55,7 +57,14 @@ cada item de `pairs` é `{ "pt": "...", "en": "..." }`: se o texto do LinkedIn f
 o site mostra o lado do idioma escolhido. `keep` lista textos iguais nos dois idiomas (nomes de tecnologias).
 Quando você edita algo no LinkedIn, o texto novo aparece como está até ganhar um par; `npm run i18n` lista o que falta.
 
-**Resumos no currículo:** o PDF nunca copia textos do LinkedIn. O "Sobre" do PDF vem de `resumeAbout` em `content/site.json`, e cada experiência usa o resumo de `content/experience-summaries.json`, achado pela empresa e pelo mês de início (`"2025-09"`). Uma experiência nova sem resumo aparece no PDF só com cargo, empresa e período, e `npm run i18n` avisa qual falta.
+**Resumos no currículo:** o PDF nunca copia textos do LinkedIn. O "Sobre" (`about`) e o resumo de cada experiência (`summaries`, achado pela empresa e pelo mês de início, `"2025-09"`) ficam em `content/experience-summaries.json` e são escritos pelo Claude (`claude-opus-5-5`) a cada sync:
+
+* Cada resumo guarda em `source` uma impressão digital do texto do LinkedIn de onde veio. Experiência nova, ou cargo, descrição ou competências editados no LinkedIn: o Claude escreve de novo, em PT e EN. O "Sobre" é refeito quando muda o título, o sobre ou a trajetória.
+* Sem mudanças, a API não é chamada (custo zero). Todas as mudanças de um sync vão numa única chamada.
+* Resumo escrito à mão sem `source` é adotado como está. Para nunca ser reescrito, use `"locked": true`.
+* A resposta é validada antes de gravar: sem travessões, sem HTML, links ou código, no máximo 400 caracteres (500 no "Sobre"), PT e EN para tudo que foi pedido. Qualquer falha (resposta inválida, recusa, API fora) não grava nada e o job falha, com e-mail do GitHub.
+* Os textos do LinkedIn vão para o Claude como dados, numa tag que eles não conseguem fechar; o prompt manda ignorar instruções que apareçam ali.
+* Localmente: `npm run summarize` (precisa de `ANTHROPIC_API_KEY` ou `ant auth login` só se houver algo a gerar); `npm run summarize -- --all` reescreve todos os que não estão travados.
 
 ## Comandos
 
@@ -64,6 +73,7 @@ npm install
 npm run dev        # gera o PDF e abre o site local
 npm test           # testes (lógica, segurança, conteúdo, PDF, DOM)
 npm run sync       # precisa de APIFY_TOKEN no ambiente; use -- --force para aceitar perfil sem experiências
+npm run summarize  # resumos do currículo com o Claude (só o que mudou); -- --all reescreve todos
 npm run build      # gera dist/ com os PDFs
 npm run i18n       # textos do LinkedIn sem tradução e experiências sem resumo
 npm run knip       # garante que não há código morto
@@ -72,6 +82,7 @@ npm run knip       # garante que não há código morto
 ## Segurança
 
 * Token do Apify só existe no secret do GitHub; vai em header, nunca em URL ou log (testado).
+* Chave da Anthropic só existe no secret do GitHub, só no passo de resumos, e nunca chega ao site; erros da API mostram só o status HTTP (testado).
 * Todo texto do LinkedIn vira nó de texto (`textContent`), nunca HTML; o código cliente é verificado contra `innerHTML` e afins.
 * CSP restritiva em produção (`script-src 'self'`, sem inline, sem `eval`), `referrer` estrito.
 * Foto: só do CDN `media.licdn.com`, só JPEG/PNG conferidos pelos bytes, máximo 2 MB, sem redirecionamentos.

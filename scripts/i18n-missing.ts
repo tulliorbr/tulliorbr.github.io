@@ -13,10 +13,10 @@ else {
   for (const m of missing) console.log(`  ${m.split('\n')[0]!.slice(0, 100)}`)
 }
 
-// The resume PDF only prints summaries written by hand, never the LinkedIn text.
+// The resume PDF only prints the short summaries (written by Claude or by hand), never the LinkedIn text.
 const noSummary = missingSummaries(loadProfile().experience, summaries)
 if (!noSummary.length) console.log('Todas as experiências têm resumo para o currículo.')
 else {
-  console.log(`\n${noSummary.length} experiência(s) sem resumo em content/experience-summaries.json (no PDF aparecem sem descrição):\n`)
+  console.log(`\n${noSummary.length} experiência(s) sem resumo em content/experience-summaries.json (no PDF aparecem sem descrição; rode npm run summarize):\n`)
   for (const m of noSummary) console.log(`  ${m}`)
 }

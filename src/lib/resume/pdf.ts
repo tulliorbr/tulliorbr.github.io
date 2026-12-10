@@ -25,7 +25,7 @@ const SOFT = '#5b5668'
 const ACCENT = '#c98a3d'
 const M = 54
 
-export type ResumeInput = Pick<Content, 'site' | 'technologies' | 'summaries'> & { profile: Profile; photo?: Uint8Array | null; lang?: Lang }
+export type ResumeInput = Pick<Content, 'site' | 'technologies' | 'about' | 'summaries'> & { profile: Profile; photo?: Uint8Array | null; lang?: Lang }
 
 export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean } = {}): Promise<Buffer> {
   const { profile, site, technologies, photo } = input
@@ -75,9 +75,9 @@ export function renderResumePdf(input: ResumeInput, opts: { compress?: boolean }
   }
 
   // Only the short written about, never the LinkedIn text.
-  if (site.resumeAbout) {
+  if (input.about) {
     heading(L.about)
-    body(site.resumeAbout)
+    body(input.about)
   }
 
   if (profile.experience.length) {

@@ -40,8 +40,7 @@ describe('renderResumePdf', () => {
 
   it('uses the short written about, never the LinkedIn about', async () => {
     const linkedinAbout = 'Texto longo copiado do LinkedIn sobre mim.'
-    const site = { ...content.site, resumeAbout: 'Resumo curto sobre mim.' }
-    const text = pdfText(await renderResumePdf({ profile: { ...profile, about: linkedinAbout, syncedAt: null }, ...content, site }, { compress: false }))
+    const text = pdfText(await renderResumePdf({ profile: { ...profile, about: linkedinAbout, syncedAt: null }, ...content, about: 'Resumo curto sobre mim.' }, { compress: false }))
     expect(text).toContain('Resumo curto sobre mim.')
     expect(text).not.toContain('copiado do LinkedIn')
   })

@@ -81,7 +81,7 @@ describe('validateContent', () => {
 describe('resume about', () => {
   it('has a short written about in both languages for the PDF', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const about = loadContent(lang).site.resumeAbout
+      const about = loadContent(lang).about
       expect(about.length).toBeGreaterThan(40)
       expect(about.length).toBeLessThanOrEqual(500)
     }

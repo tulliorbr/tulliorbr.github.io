@@ -68,8 +68,6 @@ export const SiteSchema = z.object({
   phrase: loc(140),
   phraseHighlight: loc(60),
   intro: loc(400),
-  /** Short about for the resume PDF: the LinkedIn about is never copied there. */
-  resumeAbout: loc(500),
   email: z.string().email().max(120).nullable(),
   linkedinUrl: httpsUrl,
   links: z.array(z.object({ label: loc(40), url: httpsUrl })).max(10),
@@ -100,17 +98,31 @@ const ProjectSchema = z.object({
 })
 export const ProjectsFileSchema = z.object({ projects: z.array(ProjectSchema).max(40) })
 
-export const ExperienceSummariesSchema = z.object({
-  summaries: z
-    .array(
-      z.object({
-        company: noDash(120),
-        start: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/),
-        summary: z.object({ pt: noDash(400), en: noDash(400) }),
-      }),
-    )
-    .max(60),
-})
+// Short texts for the resume PDF, written by Claude from the LinkedIn data (npm run summarize)
+// or by hand. `source` fingerprints the LinkedIn text a summary came from; `locked` keeps it as is.
+const sourceHash = z.string().regex(/^[a-f0-9]{12}$/)
+export const ExperienceSummariesSchema = z
+  .object({
+    /** The "About" of the PDF: the LinkedIn about is never copied there. */
+    about: z
+      .object({ summary: z.object({ pt: noDash(500), en: noDash(500) }).strict(), source: sourceHash.optional(), locked: z.boolean().optional() })
+      .strict(),
+    summaries: z
+      .array(
+        z
+          .object({
+            company: noDash(120),
+            start: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/),
+            summary: z.object({ pt: noDash(400), en: noDash(400) }).strict(),
+            source: sourceHash.optional(),
+            locked: z.boolean().optional(),
+          })
+          .strict(),
+      )
+      .max(60),
+  })
+  .strict()
+export type SummaryFile = z.infer<typeof ExperienceSummariesSchema>
 
 export const LinkedinI18nSchema = z.object({
   pairs: z.array(z.object({ pt: noDash(4000), en: noDash(4000) })).max(600),

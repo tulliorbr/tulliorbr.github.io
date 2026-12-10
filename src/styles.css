@@ -19,14 +19,16 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html.menu-open { overflow: hidden; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 400 clamp(1rem, 0.95rem + 0.2vw, 1.1rem) / 1.65 var(--sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 body::after {
   /* film grain */
@@ -119,7 +121,37 @@ em { font-style: italic; }
   transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease);
 }
 .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
-@media (max-width: 760px) { .nav-links { display: none; } }
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .nav { padding: 0.9rem var(--pad); }
+  .nav-links { display: none; }
+  .lang { margin-left: auto; min-height: 44px; padding: 0 0.95rem; }
+  .menu-btn {
+    display: inline-grid; place-content: center; gap: 6px; margin-left: 0.6rem;
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid currentColor; background: none; color: var(--ink);
+  }
+  .menu-btn span { display: block; width: 18px; height: 1.5px; background: currentColor; border-radius: 2px; transition: transform 0.45s var(--ease); }
+  .menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+}
+/* Phone menu: big serif links over the page, no box. */
+.mnav {
+  position: fixed; inset: 0; z-index: 105; display: flex; align-items: flex-end;
+  padding: 6rem var(--pad) max(3rem, env(safe-area-inset-bottom));
+  background: rgba(13, 11, 20, 0.94); backdrop-filter: blur(14px);
+  animation: fade 0.35s ease both;
+}
+.mnav[hidden] { display: none; }
+.mnav ol { list-style: none; margin: 0; padding: 0; width: 100%; }
+.mnav li { border-top: 1px solid var(--line); animation: up 0.55s var(--ease) both; animation-delay: calc(var(--i) * 55ms); }
+.mnav li:last-child { border-bottom: 1px solid var(--line); }
+.mnav-link {
+  display: flex; align-items: baseline; gap: 1rem; padding: 0.85rem 0; min-height: 44px;
+  font: 330 clamp(1.9rem, 8vw, 2.6rem) / 1.1 var(--serif); font-variation-settings: 'SOFT' 100;
+}
+.mnav-link:active { color: var(--honey); }
+.mnav-num { font: 400 0.75rem var(--mono); color: var(--honey); }
+@keyframes fade { from { opacity: 0; } }
 
 /* ---------- hero ---------- */
 .hero {
@@ -521,4 +553,47 @@ dialog.pet::backdrop { background: rgba(13, 11, 20, 0.78); backdrop-filter: blur
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; transform: none; }
   .phrase .w-in { transform: none; }
+}
+
+/* ---------- phones: touch first ---------- */
+@media (max-width: 760px) {
+  .hero { min-height: auto; padding-top: 4.5rem; padding-bottom: 3rem; gap: 0.5rem; }
+  .hero-dog { height: min(42svh, 22rem); }
+  .scroll-cue { display: none; }
+
+  .study-row { grid-template-columns: 1fr; }
+  .study-when { grid-row: auto; line-height: 1.6; }
+  .aside-list { margin-right: 0; }
+  .aside-list a { display: inline-block; padding: 0.4rem 0; }
+  .study-school a, .company-name a { display: inline-block; padding: 0.35rem 0; }
+  .project-links { flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+  .project-links a { display: inline-block; padding: 0.6rem 0 0.35rem; }
+
+  .view-switch { width: 100%; }
+  .view-switch button { flex: 1; min-height: 44px; }
+
+  /* The network stacks: legend, hint, canvas, then the pinned caption below it. */
+  .neural-stage { height: auto; margin: 0 calc(-1 * var(--pad)); display: flex; flex-direction: column; }
+  .neural-legend { position: static; order: 0; display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 1.5rem var(--pad) 0; font-size: 0.7rem; }
+  .neural-hint { position: static; order: 1; padding: 0.3rem var(--pad) 0; }
+  .neural-canvas { position: relative; order: 2; height: min(118vw, 30rem); }
+  .neural-caption { position: static; order: 3; padding: 0 var(--pad); max-width: none; min-height: 7rem; }
+  .tech-list { grid-template-columns: 1fr; row-gap: 2.4rem; }
+  .tech-count { margin-top: 2rem; }
+
+  .project-shots figure { flex-basis: 85%; }
+  .download { width: 11rem; }
+  .foot-pet { min-width: 44px; min-height: 44px; }
+  .foot-links a { display: inline-block; padding: 0.5rem 0; }
+
+  dialog.pet { place-items: start center; padding-top: 4.5rem; }
+  .pet-close { top: 0.9rem; width: 44px; height: 44px; }
+  .pet-layout { padding-top: 0; gap: 2rem; }
+}
+
+/* Hover effects only where hover exists: on touch they would stick after a tap. */
+@media (hover: none) {
+  .tech-group li:hover { transform: none; }
+  .project-shots figure:hover img, .about-photo:hover img { transform: none; }
+  .lang:hover { transform: none; }
 }

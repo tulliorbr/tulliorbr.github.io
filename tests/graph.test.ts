@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildGraph, fibonacciSphere, cascade } from '../src/lib/graph'
+import { buildGraph, fibonacciSphere, cascade, labelSide } from '../src/lib/graph'
 
 const techs = [
   { id: 'ts', name: 'TypeScript', group: 'web', links: ['node'] },
@@ -52,5 +52,20 @@ describe('cascade', () => {
     expect(hops.get(3)).toBe(1)
     expect(hops.get(0)).toBe(2)
     expect(hops.has(2)).toBe(false)
+  })
+})
+
+describe('labelSide', () => {
+  it('writes the name to the right when it fits', () => {
+    expect(labelSide({ x: 100, r: 4, width: 80, canvas: 360 })).toEqual({ x: 112, align: 'left' })
+  })
+  it('flips to the left near the right edge, so names are never cut off', () => {
+    expect(labelSide({ x: 320, r: 4, width: 80, canvas: 360 })).toEqual({ x: 308, align: 'right' })
+  })
+  it('keeps very long names inside the canvas on narrow screens', () => {
+    const { x, align } = labelSide({ x: 150, r: 4, width: 200, canvas: 300 })
+    const left = align === 'left' ? x : x - 200
+    expect(left).toBeGreaterThanOrEqual(0)
+    expect(left + 200).toBeLessThanOrEqual(300)
   })
 })

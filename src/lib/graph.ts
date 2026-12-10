@@ -55,3 +55,12 @@ export function cascade(g: Graph, start: number, depth: number): Map<number, num
   }
   return hops
 }
+
+/** Where to write a neuron's name: to its right when it fits, else to its left, always inside the canvas. */
+export function labelSide(o: { x: number; r: number; width: number; canvas: number }): { x: number; align: 'left' | 'right' } {
+  const gap = o.r + 8
+  if (o.x + gap + o.width <= o.canvas) return { x: o.x + gap, align: 'left' }
+  if (o.x - gap - o.width >= 0) return { x: o.x - gap, align: 'right' }
+  // Too long for either side: pin it to the canvas edge.
+  return { x: Math.max(0, Math.min(o.x, o.canvas - o.width)), align: 'left' }
+}

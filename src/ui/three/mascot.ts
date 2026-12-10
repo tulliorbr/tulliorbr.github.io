@@ -365,8 +365,20 @@ export function createMascot(canvas: HTMLCanvasElement, opts: { reducedMotion: b
     }
     trigger({ type: 'activity' })
   }
-  const onClick = () => {
-    if (hovered) trigger({ type: 'pet' })
+  const hitAt = (clientX: number, clientY: number) => {
+    const r = canvas.getBoundingClientRect()
+    const p = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1)
+    raycaster.setFromCamera(p, camera)
+    return raycaster.intersectObject(hitBox).length > 0
+  }
+  const onClick = (e: MouseEvent) => {
+    if (!hovered && !hitAt(e.clientX, e.clientY)) return
+    // On touch the head also turns toward the tap, like it follows the mouse on desktop.
+    const r = canvas.getBoundingClientRect()
+    target.x = THREE.MathUtils.clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1.6, 1.6)
+    target.y = THREE.MathUtils.clamp(-((e.clientY - r.top) / r.height) * 2 + 1, -1.4, 1.4)
+    trigger({ type: 'activity' })
+    trigger({ type: 'pet' })
   }
   window.addEventListener('pointermove', onMove, { passive: true })
   canvas.addEventListener('click', onClick)

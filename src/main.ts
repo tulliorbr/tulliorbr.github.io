@@ -11,6 +11,7 @@ import { UI, type UIStrings } from './i18n/ui'
 import { h, link } from './ui/dom'
 import { renderAbout, renderEducation, renderExperience, renderProjects, renderResume, renderTechList } from './ui/sections'
 import { renderPetDialog } from './ui/pet'
+import { mountMenu, renderMenu } from './ui/menu'
 import { mountCursor } from './ui/fx/cursor'
 import { mountPaws } from './ui/fx/paws'
 import { mountReveal, mountScrollFx } from './ui/fx/reveal'
@@ -22,6 +23,9 @@ const baseProfile = loadProfile()
 const raw = loadRawContent()
 const petName = raw.site.pet.name
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+// Phones and tablets: no hover, so copy and defaults change.
+const touch = matchMedia('(hover: none), (pointer: coarse)').matches
+const narrow = matchMedia('(max-width: 760px)').matches
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
 // ---- Language ---------------------------------------------------------------
@@ -48,7 +52,8 @@ const savedView = (() => {
     return null
   }
 })()
-let techView: 'net' | 'list' = savedView === 'list' || savedView === 'net' ? savedView : 'net'
+// The list is easier to read on a small screen; the network stays one tap away.
+let techView: 'net' | 'list' = savedView === 'list' || savedView === 'net' ? savedView : narrow ? 'list' : 'net'
 let lang = detectLang({ param: new URLSearchParams(location.search).get('lang'), stored: storage.get(), browser: navigator.languages })
 let t: UIStrings = UI[lang]
 let pageTitle = document.title
@@ -98,7 +103,7 @@ function render() {
   nav.setAttribute('aria-label', t.navAria)
   $('[data-by]').textContent = t.by
   $('[data-dog]').setAttribute('aria-label', t.dogAria(petName))
-  $('[data-dog-hint]').textContent = t.dogHint(petName)
+  $('[data-dog-hint]').textContent = touch ? t.dogHintTouch(petName) : t.dogHint(petName)
   $('.scroll-cue').setAttribute('aria-label', t.scrollCue)
   langBtn.setAttribute('aria-label', t.langSwitch)
   langBtn.dataset.current = lang
@@ -153,6 +158,9 @@ function render() {
       return a
     }),
   )
+  document.getElementById('mnav')?.remove()
+  const menu = document.body.appendChild(renderMenu(sections.map((s) => ({ id: s.id, label: labels[s.id] ?? s.id })), t))
+  cleanups.push(mountMenu($<HTMLButtonElement>('[data-menu]'), menu, t))
 
   // Footer
   const links = site.links.map((l) => link(l.url, l.label)).filter((a): a is HTMLAnchorElement => !!a)
@@ -176,7 +184,7 @@ function render() {
   cleanups.push(mountReveal(flow, reducedMotion))
   mountMagnetic(flow)
   const neuralRoot = flow.querySelector<HTMLElement>('[data-neural]')
-  if (neuralRoot) cleanups.push(mountNeural(neuralRoot, technologies, projects, { reducedMotion, t }))
+  if (neuralRoot) cleanups.push(mountNeural(neuralRoot, technologies, projects, { reducedMotion, t: { ...t, techHint: touch ? t.techHintTouch : t.techHint } }))
   refreshScroll()
 }
 render()

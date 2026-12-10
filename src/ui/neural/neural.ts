@@ -1,4 +1,4 @@
-import { buildGraph, cascade, fibonacciSphere } from '../../lib/graph'
+import { buildGraph, cascade, fibonacciSphere, labelSide } from '../../lib/graph'
 import type { Project, Technology } from '../../lib/schema'
 import { h } from '../dom'
 import type { UIStrings } from '../../i18n/ui'
@@ -143,7 +143,8 @@ export function mountNeural(
     H = r.height
     // A wide ellipsoid: many technologies need room to breathe on wide screens.
     RY = Math.min(W, H) * 0.4
-    RX = Math.min(W * 0.4, RY * 1.55)
+    // Narrow screens leave room on both sides for the names.
+    RX = Math.min(W * (W < 600 ? 0.3 : 0.4), RY * 1.55)
     canvas.width = Math.round(W * dpr)
     canvas.height = Math.round(H * dpr)
   }
@@ -478,12 +479,18 @@ export function mountNeural(
       ctx.fill()
 
       // Names on the far side stay hidden until lit, so the front reads clearly.
-      if (n.tech !== null && (focus || lit || depth > 0.42)) {
+      // Small screens show only the closest names, so they never pile up.
+      const front = W < 600 ? 0.62 : 0.42
+      if (n.tech !== null && (focus || lit || depth > front)) {
         const size = Math.round(11 + n.scale * 3 + (focus ? 4 : 0))
         ctx.font = `${focus || lit ? 700 : 500} ${size}px "Manrope Variable", system-ui, sans-serif`
-        ctx.fillStyle = `rgba(243,237,228,${focus ? 1 : lit ? 0.95 : (depth - 0.42) * 1.6 + 0.1})`
+        ctx.fillStyle = `rgba(243,237,228,${focus ? 1 : lit ? 0.95 : (depth - front) * 1.6 + 0.1})`
         ctx.textBaseline = 'middle'
-        ctx.fillText(techs[n.tech]!.name, n.sx + r + 8, n.sy)
+        const name = techs[n.tech]!.name
+        const spot = labelSide({ x: n.sx, r, width: ctx.measureText(name).width, canvas: W })
+        ctx.textAlign = spot.align
+        ctx.fillText(name, spot.x, n.sy)
+        ctx.textAlign = 'left'
       }
     }
   }

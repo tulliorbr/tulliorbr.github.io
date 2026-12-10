@@ -10,9 +10,11 @@ import { formatSyncMonth } from './lib/dates'
 import { translateProfile } from './lib/translate'
 import { UI, type UIStrings } from './i18n/ui'
 import { h } from './ui/dom'
-import { renderAbout, renderEducation, renderExperience, renderProjects, renderResume, renderTechList } from './ui/sections'
+import { recolorCertifications, recolorTechList, renderAbout, renderEducation, renderExperience, renderProjects, renderResume, renderTechList } from './ui/sections'
 import { renderPetDialog } from './ui/pet'
 import { mountMenu, renderMenu } from './ui/menu'
+import { mountThemePicker, renderThemePicker } from './ui/theme'
+import { isTheme, pickTheme, type ThemeId } from './lib/theme'
 import { renderContact } from './ui/contact'
 import { mountCursor } from './ui/fx/cursor'
 import { mountPaws } from './ui/fx/paws'
@@ -61,6 +63,12 @@ const savedView = (() => {
 let techView: 'net' | 'list' = savedView === 'list' || savedView === 'net' ? savedView : narrow ? 'list' : 'net'
 let lang = detectLang({ param: new URLSearchParams(location.search).get('lang'), stored: storage.get(), browser: navigator.languages })
 let t: UIStrings = UI[lang]
+// The boot script already painted the saved theme; this keeps the picker in step with it.
+let theme: ThemeId = (() => {
+  const set = document.documentElement.dataset.theme
+  if (isTheme(set)) return set
+  return pickTheme({ stored: null, prefersLight: false })
+})()
 let pageTitle = document.title
 let dog: Mascot | null = null
 
@@ -171,6 +179,20 @@ function render() {
   document.getElementById('mnav')?.remove()
   const menu = document.body.appendChild(renderMenu(sections.map((s) => ({ id: s.id, label: labels[s.id] ?? s.id })), t))
   cleanups.push(mountMenu($<HTMLButtonElement>('[data-menu]'), menu, t))
+
+  // Colors: the panel speaks the current language, so it is rebuilt with the rest.
+  document.getElementById('theme-panel')?.remove()
+  const themePanel = document.body.appendChild(renderThemePicker(t, theme))
+  cleanups.push(
+    mountThemePicker($<HTMLButtonElement>('[data-theme-btn]'), themePanel, t, {
+      onChange: (id) => {
+        theme = id
+        neural?.recolor()
+        recolorTechList(flow)
+        recolorCertifications(flow)
+      },
+    }),
+  )
 
   // Footer
   const syncMonth = formatSyncMonth(profile.syncedAt)

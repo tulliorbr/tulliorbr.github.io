@@ -45,6 +45,21 @@ export function parseLinkedinDate(raw: unknown): YearMonth | 'present' | null {
   return y === null ? null : { year: y, month: m }
 }
 
+/** "Aug 2026", "set de 2023" or "2019", as LinkedIn writes dates in plain text. */
+export function parseMonthYear(text: string): YearMonth | null {
+  const match = /^\s*(?:([A-Za-zçÇ.]+)\s+(?:de\s+)?)?(\d{4})\s*$/.exec(text)
+  if (!match) return null
+  const y = year(match[2])
+  if (y === null) return null
+  const m = match[1] ? month(match[1]) : null
+  if (match[1] && m === null) return null
+  return { year: y, month: m }
+}
+
+export function formatMonth(d: YearMonth, lang: Lang): string {
+  return fmt(d, lang)
+}
+
 function fmt(d: YearMonth, lang: Lang): string {
   return d.month ? `${NAMES[lang][d.month - 1]} ${d.year}` : String(d.year)
 }

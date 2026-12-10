@@ -9,6 +9,9 @@ const pt = {
   navAria: 'Seções',
   menuOpen: 'Abrir menu',
   menuClose: 'Fechar menu',
+  themeOpen: 'Trocar as cores do site',
+  themeClose: 'Fechar as cores',
+  themeAria: 'Cores do site',
   langSwitch: 'Ver em inglês',
   greeting: (first: string) => `Olá, eu sou ${first}`,
   by: 'por',
@@ -25,6 +28,14 @@ const pt = {
   studyTitle: 'Formação',
   studyKicker: 'onde aprendi a aprender',
   certifications: 'Certificações',
+  certStats: (n: number, issuers: number, since: number | null) =>
+    [n === 1 ? '1 certificado' : `${n} certificados`, issuers === 1 ? '1 instituição' : `${issuers} instituições`, since ? `desde ${since}` : '']
+      .filter(Boolean)
+      .join(' · '),
+  certAll: 'Todas',
+  certFilterAria: 'Filtrar certificados por instituição',
+  certView: 'ver certificado',
+  certUndated: 'sem data',
   languages: 'Idiomas',
   techTitle: 'Tecnologias',
   techKicker: 'cada ferramenta é uma sinapse. toque em uma e veja o que ela acende',
@@ -100,6 +111,9 @@ const en: UIStrings = {
   navAria: 'Sections',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
+  themeOpen: 'Change the site colors',
+  themeClose: 'Close colors',
+  themeAria: 'Site colors',
   langSwitch: 'Ver em português',
   greeting: (first) => `Hi, I'm ${first}`,
   by: 'by',
@@ -116,6 +130,14 @@ const en: UIStrings = {
   studyTitle: 'Education',
   studyKicker: 'where I learned how to learn',
   certifications: 'Certifications',
+  certStats: (n: number, issuers: number, since: number | null) =>
+    [n === 1 ? '1 certificate' : `${n} certificates`, issuers === 1 ? '1 institution' : `${issuers} institutions`, since ? `since ${since}` : '']
+      .filter(Boolean)
+      .join(' · '),
+  certAll: 'All',
+  certFilterAria: 'Filter certificates by institution',
+  certView: 'view certificate',
+  certUndated: 'undated',
   languages: 'Languages',
   techTitle: 'Technologies',
   techKicker: 'every tool is a synapse. touch one and see what it lights up',

@@ -1,5 +1,6 @@
 import { buildGraph } from '../lib/graph'
-import { formatPeriod, formatSyncMonth } from '../lib/dates'
+import { formatMonth, formatPeriod, formatSyncMonth } from '../lib/dates'
+import { groupCertifications, initials } from '../lib/certs'
 import { groupExperience } from '../lib/group'
 import type { Profile, Project, Technology } from '../lib/schema'
 import type { UIStrings } from '../i18n/ui'
@@ -87,17 +88,8 @@ export function renderEducation(profile: Profile, t: UIStrings): HTMLElement | n
         ),
       ),
     )
-  if (certifications.length)
-    parts.push(
-      h(
-        'div',
-        { class: 'aside-list', 'data-reveal': '' },
-        h('h3', {}, t.certifications),
-        h('ul', {}, certifications.map((c) =>
-          h('li', {}, link(c.url, c.name) ?? c.name, h('span', { class: 'muted' }, [c.issuer, c.issued].filter(Boolean).join(sep))),
-        )),
-      ),
-    )
+  const certs = renderCertifications(certifications, t)
+  if (certs) parts.push(certs)
   if (languages.length)
     parts.push(
       h(
@@ -153,6 +145,103 @@ export function renderTechList(techs: Technology[], projects: Project[], t: UISt
       return col
     }),
   )
+}
+
+/** Certifications as a timeline by year, with a filter by institution. */
+export function renderCertifications(certifications: Profile['certifications'], t: UIStrings): HTMLElement | null {
+  if (!certifications.length) return null
+  const g = groupCertifications(certifications)
+  const colorOf = groupColors(g.issuers.map((i) => i.name))
+
+  const chip = (label: string, count: number, issuer: string | null) => {
+    const b = h('button', { type: 'button', 'aria-pressed': String(issuer === null) }, label, h('span', { class: 'cert-count' }, String(count)))
+    if (issuer !== null) {
+      b.dataset.issuer = issuer
+      b.style.setProperty('--c', colorOf(issuer))
+    }
+    return b
+  }
+  const filter = h(
+    'div',
+    { class: 'cert-filter', role: 'group', 'aria-label': t.certFilterAria },
+    chip(t.certAll, g.total, null),
+    g.issuers.map((i) => chip(i.name, i.count, i.name)),
+  )
+
+  const groups = g.years.map((y, yi) => {
+    const group = h(
+      'li',
+      { class: 'cert-group', 'data-reveal': '', 'data-year': y.year === null ? '' : String(y.year) },
+      h('p', { class: 'cert-year', 'aria-hidden': 'true' }, y.year === null ? t.certUndated : String(y.year)),
+      h(
+        'ol',
+        { class: 'cert-items' },
+        y.items.map((c) => {
+          const view = link(c.url, t.certView, h('span', { class: 'cert-arrow', 'aria-hidden': 'true' }, '↗'))
+          view?.classList.add('cert-link')
+          view?.setAttribute('aria-label', `${t.certView}: ${c.name}`)
+          const when = c.date ? formatMonth(c.date, t.lang) : c.issued
+          const row = h(
+            'li',
+            { class: 'cert' },
+            h('span', { class: 'cert-badge', 'aria-hidden': 'true' }, initials(c.issuer)),
+            h('span', { class: 'cert-name' }, c.name),
+            h('span', { class: 'cert-meta' }, [c.issuer, when].filter(Boolean).join(sep)),
+            view,
+          )
+          row.dataset.issuer = c.issuer
+          row.style.setProperty('--c', colorOf(c.issuer))
+          return row
+        }),
+      ),
+    )
+    group.style.setProperty('--i', String(yi))
+    return group
+  })
+  const timeline = h('ol', { class: 'cert-timeline' }, groups)
+
+  filter.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('button')
+    if (!btn) return
+    const issuer = btn.dataset.issuer ?? null
+    filter.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+    for (const group of groups) {
+      let any = false
+      group.querySelectorAll<HTMLElement>('.cert').forEach((row) => {
+        row.hidden = issuer !== null && row.dataset.issuer !== issuer
+        any ||= !row.hidden
+      })
+      group.hidden = !any
+      group.classList.add('in')
+    }
+  })
+
+  return h(
+    'div',
+    { class: 'certs' },
+    h(
+      'header',
+      { class: 'certs-head', 'data-reveal': '' },
+      h('h3', {}, t.certifications),
+      h('p', { class: 'certs-stats' }, t.certStats(g.total, g.issuers.length, g.since)),
+    ),
+    filter,
+    timeline,
+  )
+}
+
+/** Repaints the certificate badges and filters with the colors of the current theme. */
+export function recolorCertifications(root: ParentNode): void {
+  const chips = [...root.querySelectorAll<HTMLElement>('.cert-filter [data-issuer]')]
+  const colorOf = groupColors(chips.map((c) => c.dataset.issuer ?? ''))
+  root.querySelectorAll<HTMLElement>('.cert-filter [data-issuer], .cert[data-issuer]').forEach((el) => el.style.setProperty('--c', colorOf(el.dataset.issuer ?? '')))
+}
+
+/** Repaints the technology list with the group colors of the current theme. */
+export function recolorTechList(root: ParentNode): void {
+  const cols = [...root.querySelectorAll<HTMLElement>('.tech-group')]
+  const colorOf = groupColors(cols.map((c) => c.getAttribute('aria-label') ?? ''))
+  for (const c of cols) c.style.setProperty('--c', colorOf(c.getAttribute('aria-label') ?? ''))
 }
 
 export function renderProjects(projects: Project[], techs: Technology[], t: UIStrings): HTMLElement | null {

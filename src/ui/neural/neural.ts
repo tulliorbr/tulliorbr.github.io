@@ -2,7 +2,7 @@ import { buildGraph, cascade, fibonacciSphere, labelSide } from '../../lib/graph
 import type { Project, Technology } from '../../lib/schema'
 import { h } from '../dom'
 import type { UIStrings } from '../../i18n/ui'
-import { groupColors } from './palette'
+import { groupColors, themeColor } from './palette'
 
 /*
   Technologies are neurons on a slowly rotating sphere. Edges are curved axons where
@@ -49,7 +49,11 @@ export function mountNeural(
 ): NeuralController {
   const graph = buildGraph(techs)
   const groups = [...new Set(techs.map((t) => t.group))]
-  const colorOf = groupColors(groups)
+  let colorOf = groupColors(groups)
+  // Text, dust and background neurons follow the theme too.
+  let ink = themeColor('--ink', '#f3ede4')
+  let dustColor = themeColor('--soft', '#bec8ff')
+  let quiet = themeColor('--faint', '#6d6a8a')
   const rnd = rand(42)
 
   // ---- DOM ----------------------------------------------------------------
@@ -103,7 +107,7 @@ export function mountNeural(
     const r = 0.35 + rnd() * 0.95
     const th = rnd() * Math.PI * 2
     const ph = Math.acos(2 * rnd() - 1)
-    neurons.push(mk([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], null, '#6d6a8a', 0.45))
+    neurons.push(mk([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], null, quiet, 0.45))
   }
 
   // Edges: technology graph plus ghosts wired to their 2 closest neurons.
@@ -387,7 +391,7 @@ export function mountNeural(
       p.y -= p.v * dt * 0.02
       if (p.y < 0) p.y += 1
       const x = p.x * W + Math.sin(t * 0.5 + p.z * 9) * 12
-      ctx.fillStyle = `rgba(190,200,255,${0.05 + p.z * 0.12})`
+      ctx.fillStyle = withAlpha(dustColor, 0.05 + p.z * 0.12)
       ctx.beginPath()
       ctx.arc(x, p.y * H, 0.6 + p.z * 1.2, 0, Math.PI * 2)
       ctx.fill()
@@ -525,7 +529,7 @@ export function mountNeural(
       if (n.tech !== null && (focus || hit || (!dim && (lit || depth > front)))) {
         const size = Math.round(11 + n.scale * 3 + (focus ? 4 : 0))
         ctx.font = `${focus || lit ? 700 : 500} ${size}px "Manrope Variable", system-ui, sans-serif`
-        ctx.fillStyle = `rgba(243,237,228,${focus || hit ? 1 : lit ? 0.95 : (depth - front) * 1.6 + 0.1})`
+        ctx.fillStyle = withAlpha(ink, focus || hit ? 1 : lit ? 0.95 : (depth - front) * 1.6 + 0.1)
         ctx.textBaseline = 'middle'
         const name = techs[n.tech]!.name
         const spot = labelSide({ x: n.sx, r, width: ctx.measureText(name).width, canvas: W })
@@ -544,6 +548,16 @@ export function mountNeural(
       io.disconnect()
     },
     select: (i) => select(i, true),
+    recolor() {
+      colorOf = groupColors(groups)
+      ink = themeColor('--ink', '#f3ede4')
+      dustColor = themeColor('--soft', '#bec8ff')
+      quiet = themeColor('--faint', '#6d6a8a')
+      for (const n of neurons) n.color = n.tech === null ? quiet : colorOf(techs[n.tech]!.group)
+      legend.querySelectorAll<HTMLElement>('li').forEach((li, gi) => li.style.setProperty('--c', colorOf(groups[gi]!)))
+      const shown = techs.findIndex((t) => t.name === caption.querySelector('.neural-cap-name')?.textContent)
+      if (shown >= 0) caption.style.setProperty('--c', colorOf(techs[shown]!.group))
+    },
     highlight(found) {
       matches = found ? new Set(found) : null
     },
@@ -556,6 +570,8 @@ export type NeuralController = {
   select(index: number): void
   /** Keep only these technologies bright (search results); null shows everything. */
   highlight(indices: number[] | null): void
+  /** Repaint with the colors of the current theme. */
+  recolor(): void
 }
 
 const halos = new Map<string, HTMLCanvasElement>()

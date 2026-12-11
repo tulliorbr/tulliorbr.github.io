@@ -269,7 +269,21 @@ export function renderProjects(projects: Project[], techs: Technology[], t: UISt
         h('p', { class: 'project-summary' }, p.summary),
         p.description ? h('p', { class: 'project-desc' }, p.description) : null,
         p.images.length
-          ? h('div', { class: 'project-shots' }, p.images.map((img) => h('figure', {}, localImage(`./${img.file}`, img.alt))))
+          ? h(
+              'div',
+              { class: 'project-shots' },
+              p.images.map((img, n) =>
+                h(
+                  'figure',
+                  {},
+                  h(
+                    'button',
+                    { type: 'button', class: 'shot-open', 'data-shot': String(n), 'aria-label': t.shotOpen(img.alt), 'data-cursor': '+' },
+                    localImage(`./${img.file}`, img.alt),
+                  ),
+                ),
+              ),
+            )
           : null,
         used.length ? h('p', { class: 'project-tech' }, used.join(sep)) : null,
         links.length ? h('p', { class: 'project-links' }, links) : null,

@@ -102,6 +102,10 @@ describe('sections', () => {
     const img = el.querySelector('img')!
     expect(img.getAttribute('src')).toBe('./projects/a-home.png')
     expect(img.getAttribute('alt')).toBe('Tela inicial')
+    const open = img.closest('button')!
+    expect(open.getAttribute('type')).toBe('button')
+    expect(open.getAttribute('data-shot')).toBe('0')
+    expect(open.getAttribute('aria-label')).toBe(t.shotOpen('Tela inicial'))
     for (const p of ['./projects/../x.png', './a/b/c.png', './projects//x.png'])
       expect(() => localImage(p, 'x')).toThrow()
   })

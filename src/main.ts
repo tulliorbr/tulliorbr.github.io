@@ -26,6 +26,7 @@ import type { Mascot } from './ui/three/mascot'
 import { track } from './lib/analytics'
 import { mountAnalytics } from './ui/analytics'
 import { mountConsent } from './ui/consent'
+import { mountLightbox } from './ui/lightbox'
 
 const baseProfile = loadProfile()
 const raw = loadRawContent()
@@ -90,6 +91,7 @@ const langBtn = $<HTMLButtonElement>('[data-lang]')
 let cleanups: (() => void)[] = []
 let petDialog: HTMLDialogElement | null = null
 let consent: ReturnType<typeof mountConsent> | null = null
+let stopLightbox: (() => void) | null = null
 
 function renderPhrase(phrase: string, highlight: string) {
   const el = $('[data-phrase]')
@@ -218,6 +220,10 @@ function render() {
   )
 
   // Cookie notice in the current language; it only shows until the visitor chooses.
+  // Project screenshots open large, with strings in the current language.
+  stopLightbox?.()
+  stopLightbox = mountLightbox(flow, t)
+
   consent?.destroy()
   consent = mountConsent(t)
   foot.querySelector('[data-consent-open]')?.addEventListener('click', () => consent?.open())

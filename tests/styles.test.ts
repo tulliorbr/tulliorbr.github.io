@@ -21,4 +21,10 @@ describe('styles', () => {
     expect(css).not.toMatch(/\.monogram/)
     expect(rules('.nav ').concat(rules('.nav{')).some((b) => /justify-content:\s*center/.test(b)) || /\.nav\s*\{[^}]*justify-content:\s*center/.test(css)).toBe(true)
   })
+  it('shows the "how to read the network" explanation only in the network view', () => {
+    const hidden = rules('.neural[data-view="list"] .tech-info').join(' ')
+    expect(css).toMatch(/\.neural\[data-view="list"\] \.tech-info-btn[^{]*\{[^}]*display:\s*none/)
+    expect(css).toMatch(/\.neural\[data-view="list"\] \.tech-info[,\s{][^{]*\{[^}]*display:\s*none/)
+    expect(hidden).toMatch(/display:\s*none/)
+  })
 })

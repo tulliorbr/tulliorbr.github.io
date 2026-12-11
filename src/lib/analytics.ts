@@ -9,6 +9,7 @@ export type AnalyticsEvent =
   | 'certificate_filter'
   | 'project_open'
   | 'project_link_click'
+  | 'project_image_open'
   | 'nav_click'
   | 'tech_view'
   | 'tech_pick'

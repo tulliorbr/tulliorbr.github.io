@@ -58,6 +58,23 @@ describe('project image viewer', () => {
     expect(shown().getAttribute('src')).toBe('./projects/a-home.webp')
   })
 
+  it('swipes between screenshots on touch screens, ignoring short or vertical drags', () => {
+    stop = mountLightbox(document, t)
+    shot(0).click()
+    const swipe = (x0: number, x1: number, y0 = 300, y1 = 300) => {
+      box().dispatchEvent(new PointerEvent('pointerdown', { clientX: x0, clientY: y0, pointerType: 'touch', bubbles: true }))
+      box().dispatchEvent(new PointerEvent('pointerup', { clientX: x1, clientY: y1, pointerType: 'touch', bubbles: true }))
+    }
+    swipe(300, 120)
+    expect(shown().getAttribute('src')).toBe('./projects/a-app.webp')
+    swipe(120, 300)
+    expect(shown().getAttribute('src')).toBe('./projects/a-home.webp')
+    swipe(300, 280)
+    swipe(200, 120, 100, 400)
+    expect(shown().getAttribute('src')).toBe('./projects/a-home.webp')
+    expect(box().open).toBe(true)
+  })
+
   it('hides the arrows when the project has a single screenshot', () => {
     document.body.replaceChildren(renderProjects([project([{ file: 'projects/a-home.webp', alt: 'Tela' }])], [], t)!)
     stop = mountLightbox(document, t)

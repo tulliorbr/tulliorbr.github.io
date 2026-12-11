@@ -332,6 +332,16 @@ em { font-style: italic; }
 .about-photo:hover img { transform: scale(1.06); }
 @media (max-width: 640px) { .about { grid-template-columns: 1fr; } }
 .about-text { max-width: 58rem; }
+.about-main { min-width: 0; }
+.about-intro { margin: 0 0 clamp(1.8rem, 4vw, 3rem); }
+.about-hello { margin: 0 0 0.4rem; font: 400 0.8rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--honey); }
+.about-name {
+  margin: 0; font: 400 clamp(2.8rem, 1.6rem + 5vw, 6rem) / 0.98 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere;
+}
+.about-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; margin: 1rem 0 0; font-size: 0.95rem; color: var(--soft); }
+.about-place { display: inline-flex; align-items: center; gap: 0.9rem; color: var(--faint); }
+.about-role + .about-place::before { content: ''; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--honey); }
 .about-text p { margin: 0 0 1.2em; font: 330 clamp(1.4rem, 1rem + 1.4vw, 2.2rem) / 1.35 var(--serif); font-variation-settings: 'SOFT' 100; }
 .about-text ul { margin: 0 0 1.2em; padding: 0; list-style: none; color: var(--soft); }
 .about-text li { padding: 0.35rem 0 0.35rem 1.5rem; position: relative; }
@@ -643,6 +653,7 @@ dialog.lightbox {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem;
 }
 dialog.lightbox:not([open]) { display: none; }
+dialog.lightbox { touch-action: pan-y pinch-zoom; }
 dialog.lightbox[open] { animation: up 0.4s var(--ease) both; }
 dialog.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(18px) saturate(1.2); }
 .has-cursor dialog.lightbox, .has-cursor dialog.lightbox * { cursor: auto !important; }
@@ -660,7 +671,7 @@ dialog.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 86%, transp
   background: color-mix(in srgb, var(--bg-2) 80%, transparent); color: var(--ink); font-size: 1.05rem;
   transition: transform 0.4s var(--ease), border-color 0.3s;
 }
-.lightbox-close { position: fixed; top: 1.2rem; right: var(--pad); }
+.lightbox-close { position: fixed; z-index: 2; top: 1.2rem; right: var(--pad); }
 .lightbox-prev { grid-column: 1; }
 .lightbox-next { grid-column: 3; }
 .lightbox-nav[hidden] { visibility: hidden; display: block; }
@@ -677,17 +688,19 @@ dialog.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 86%, transp
 }
 
 /* ---------- resume ---------- */
-.resume { text-align: center; padding-bottom: clamp(5rem, 10vw, 8rem); }
+.resume { text-align: left; padding-bottom: clamp(5rem, 10vw, 8rem); }
 .resume .block-index { display: block; margin-bottom: 1.5rem; }
 .resume-title {
-  margin: 0 auto; max-width: 16ch; font: 330 clamp(2.6rem, 1.4rem + 5vw, 6.4rem) / 1 var(--serif);
+  margin: 0; max-width: 16ch; font: 330 clamp(2.6rem, 1.4rem + 5vw, 6.4rem) / 1 var(--serif);
   letter-spacing: -0.035em; font-variation-settings: 'SOFT' 100;
 }
 .resume-title em { color: var(--honey); }
-.resume-note { color: var(--soft); margin: 1.5rem auto 3rem; max-width: 34rem; }
+.resume-note { color: var(--soft); margin: 1.5rem 0 3rem; max-width: 34rem; }
+/* Room for the spinning ring, which sits outside the button. */
+.resume .download { margin-left: 24px; }
 .download {
   --mx: 0px; --my: 0px;
-  position: relative; display: inline-grid; place-items: center; align-content: center;
+  position: relative; display: inline-grid; place-items: center; align-content: center; text-align: center;
   width: clamp(10rem, 18vw, 13rem); aspect-ratio: 1; border-radius: 50%;
   color: var(--bg); background: var(--honey);
   transform: translate(var(--mx), var(--my)); transition: transform 0.5s var(--ease), background 0.3s;
@@ -809,8 +822,9 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
 .has-cursor dialog.pet, .has-cursor dialog.pet * { cursor: auto !important; }
 .has-cursor dialog.pet button { cursor: pointer !important; }
 .pet-close {
-  position: fixed; top: 1.2rem; right: var(--pad); width: 2.8rem; height: 2.8rem; border-radius: 50%;
-  border: 1px solid var(--line); background: none; color: var(--ink); font: 300 1.6rem/1 var(--sans);
+  position: fixed; z-index: 2; top: 1.2rem; right: var(--pad); width: 2.8rem; height: 2.8rem; border-radius: 50%;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-2) 80%, transparent); backdrop-filter: blur(8px);
+  color: var(--ink); font: 300 1.6rem/1 var(--sans);
   transition: transform 0.5s var(--ease), border-color 0.3s;
 }
 .pet-close:hover { transform: rotate(90deg); border-color: var(--honey); }
@@ -878,6 +892,13 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
 
 /* ---------- phones: touch first ---------- */
 @media (max-width: 760px) {
+  /* The header controls are fixed: fade the page under them so text never runs behind the buttons. */
+  body::before {
+    content: ''; position: fixed; inset: 0 0 auto; height: 5.4rem; z-index: 109; pointer-events: none;
+    background: linear-gradient(var(--bg) 68%, color-mix(in srgb, var(--bg) 0%, transparent));
+  }
+  /* Small print stays readable: nothing under 12px on a phone. */
+  .cert-badge, .ts-label, .contact-label, .social-name, .theme-option { font-size: 0.78rem; }
   .hero { min-height: auto; padding-top: 4.5rem; padding-bottom: 3rem; gap: 0.5rem; }
   .hero-dog { height: min(42svh, 22rem); }
   .scroll-cue { display: none; }
@@ -897,7 +918,7 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
   .cert-year { position: static; margin: 0 0 0.4rem; font-size: 2.2rem; }
   .cert { grid-template-columns: 2.5rem 1fr; grid-template-areas: 'badge name' 'badge meta' '. link'; padding: 0.75rem 0.2rem; }
   .cert-link { justify-self: start; min-height: 44px; }
-  .study-school a, .company-name a { display: inline-block; padding: 0.35rem 0; }
+  .study-school a, .company-name a { display: inline-flex; align-items: center; min-height: 44px; }
   .project-links { flex-wrap: wrap; gap: 0.4rem 1.6rem; }
   .project-links a { display: inline-block; padding: 0.6rem 0 0.35rem; }
 
@@ -906,7 +927,7 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
 
   /* The network stacks: legend, hint, canvas, then the pinned caption below it. */
   .neural-stage { height: auto; margin: 0 calc(-1 * var(--pad)); display: flex; flex-direction: column; }
-  .neural-legend { position: static; order: 0; display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 1.5rem var(--pad) 0; font-size: 0.7rem; }
+  .neural-legend { position: static; order: 0; display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 1.5rem var(--pad) 0; font-size: 0.78rem; }
   .neural-hint { position: static; order: 1; padding: 0.3rem var(--pad) 0; }
   .neural-canvas { position: relative; order: 2; height: min(118vw, 30rem); }
   .neural-caption { position: static; order: 3; padding: 0 var(--pad); max-width: none; min-height: 7rem; }
@@ -914,7 +935,7 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
   .tech-tools { margin-top: 1.8rem; }
   .tech-search { flex-basis: 100%; max-width: none; }
   .tech-info { padding-left: 1rem; }
-  .tech-jump, .neural-cap-link { display: inline-block; padding: 0.3rem 0; }
+  .tech-jump, .neural-cap-link { display: inline-flex; align-items: center; min-height: 44px; }
   .tech-count { margin-top: 2rem; }
 
   .project-shots figure { flex-basis: 85%; }
@@ -936,6 +957,19 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
   .pet-layout { padding-top: 0; gap: 2rem; }
 }
 
+/* Any touch screen, at any width (a phone in landscape gets the desktop layout): finger sized taps, readable small print. */
+@media (pointer: coarse) {
+  .nav-link, .lang, .cert-filter button, .cert-link, .foot-consent, .consent-actions button,
+  .tech-jump, .neural-cap-link, .study-school a, .company-name a, .aside-list a, .project-links a {
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+  .view-switch button, .neural-keys button, .tech-info-btn { min-height: 44px; }
+  .theme-btn, .foot-pet { min-width: 44px; min-height: 44px; }
+  .theme-btn { width: 44px; height: 44px; }
+  .scroll-cue { min-width: 44px; min-height: 44px; }
+  .cert-badge, .ts-label, .contact-label, .social-name, .theme-option { font-size: 0.78rem; }
+}
+
 /* Hover effects only where hover exists: on touch they would stick after a tap. */
 @media (hover: none) {
   /* No hover on touch: the logos show their colors from the start. */
@@ -944,4 +978,10 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
   .tech-group li:hover { transform: none; }
   .project-shots figure:hover img, .about-photo:hover img { transform: none; }
   .lang:hover { transform: none; }
+  .project:hover .project-name { transform: none; color: inherit; font-style: normal; }
+  .project:hover .project-num { color: var(--faint); }
+  .project.open .project-name { color: var(--honey); font-style: italic; }
+  .project.open .project-num { color: var(--honey); }
+  .cert:hover .cert-badge { transform: none; background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--c); }
+  .theme-option:hover .theme-swatch, .theme-btn:hover, .shot-open:hover::after { transform: none; }
 }

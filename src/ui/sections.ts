@@ -29,7 +29,23 @@ export function renderAbout(profile: Profile, t: UIStrings): HTMLElement | null 
   const photo = profile.photo
     ? h('figure', { class: 'about-photo', 'data-reveal': '' }, localImage(`./${profile.photo.file}?v=${profile.photo.hash}`, t.photoAlt(profile.name)))
     : null
-  const body = h('div', { class: 'about' }, photo, richText(profile.about, 'about-text'))
+  const now = profile.experience.find((e) => e.current)
+  const role = now?.title ? (now.company ? t.aboutRole(now.title, now.company) : now.title) : ''
+  const intro = h(
+    'header',
+    { class: 'about-intro', 'data-reveal': '' },
+    h('p', { class: 'about-hello' }, t.aboutHello),
+    h('h3', { class: 'about-name' }, profile.name),
+    role || profile.location
+      ? h(
+          'p',
+          { class: 'about-meta' },
+          role ? h('span', { class: 'about-role' }, role) : null,
+          profile.location ? h('span', { class: 'about-place' }, profile.location) : null,
+        )
+      : null,
+  )
+  const body = h('div', { class: 'about' }, photo, h('div', { class: 'about-main' }, intro, richText(profile.about, 'about-text')))
   return block('sobre', '01', t.aboutTitle, t.aboutKicker, body)
 }
 

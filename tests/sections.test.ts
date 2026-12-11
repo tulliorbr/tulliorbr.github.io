@@ -64,6 +64,34 @@ describe('sections', () => {
     expect(renderAbout({ ...profile, photo: null }, t)!.querySelector('img')).toBeNull()
   })
 
+  it('opens the About section with the full name in evidence, the current role and the city', () => {
+    const current = { ...profile.experience[0]!, title: 'Desenvolvedor Full Stack', company: 'Data4Company', current: true, end: null }
+    const el = renderAbout({ ...profile, name: 'Tullio Rauber', location: 'Porto Alegre, RS', experience: [current] }, t)!
+    const name = el.querySelector('.about-name')!
+    expect(name.tagName).toBe('H3')
+    expect(name.textContent).toBe('Tullio Rauber')
+    expect(el.querySelector('.about-hello')!.textContent).toBe(t.aboutHello)
+    expect(el.querySelector('.about-role')!.textContent).toBe('Desenvolvedor Full Stack na Data4Company')
+    expect(el.querySelector('.about-place')!.textContent).toBe('Porto Alegre, RS')
+    // The name comes before the bio.
+    expect(name.compareDocumentPosition(el.querySelector('.about-text')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('leaves out the role and the city when there are none, and keeps a hostile name as text', () => {
+    const el = renderAbout({ ...profile, name: XSS, location: '', experience: [] }, t)!
+    expect(el.querySelector('.about-name')!.textContent).toBe(XSS)
+    expect(el.querySelector('.about-name script, .about-name img')).toBeNull()
+    expect(el.querySelector('.about-role')).toBeNull()
+    expect(el.querySelector('.about-place')).toBeNull()
+  })
+
+  it('speaks English in the About opening', () => {
+    const current = { ...profile.experience[0]!, title: 'Full Stack Developer', company: 'Data4Company', current: true, end: null }
+    const el = renderAbout({ ...profile, experience: [current] }, UI.en)!
+    expect(el.querySelector('.about-hello')!.textContent).toBe("Hi, I'm")
+    expect(el.querySelector('.about-role')!.textContent).toBe('Full Stack Developer at Data4Company')
+  })
+
   it('refuses remote or tricky local images', () => {
     for (const p of ['https://evil.com/x.jpg', '../x.jpg', 'javascript:x', './x.html', '//evil.com/x.jpg'])
       expect(() => localImage(p, 'x')).toThrow()

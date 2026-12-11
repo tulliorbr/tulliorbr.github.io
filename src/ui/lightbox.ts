@@ -33,6 +33,18 @@ export function mountLightbox(root: Document | HTMLElement, t: UIStrings): () =>
       else if (e.key === 'ArrowLeft') show(at - 1)
     })
     d.addEventListener('close', () => opener?.focus())
+    // Swipe sideways on touch screens: a clear horizontal drag changes the image.
+    let from: { x: number; y: number } | null = null
+    d.addEventListener('pointerdown', (e) => {
+      from = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }
+    })
+    d.addEventListener('pointerup', (e) => {
+      if (!from) return
+      const dx = e.clientX - from.x
+      const dy = e.clientY - from.y
+      from = null
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(at + (dx < 0 ? 1 : -1))
+    })
     document.body.append(d)
     return d
   }

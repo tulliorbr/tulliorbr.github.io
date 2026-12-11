@@ -22,6 +22,8 @@ const pt = {
 
   aboutTitle: 'Sobre',
   aboutKicker: 'direto do meu LinkedIn',
+  aboutHello: 'Olá, eu sou',
+  aboutRole: (title: string, company: string) => `${title} na ${company}`,
   photoAlt: (name: string) => `Foto de ${name}`,
   journeyTitle: 'Trajetória',
   journeyKicker: 'cada parada que me trouxe até aqui',
@@ -100,7 +102,6 @@ const pt = {
   moodHappy: ['au au!', 'mais carinho!', 'eba!', 'au!'],
   moodZoomies: 'ZOOMIES!',
   moodSleepy: 'zzz',
-  tabAway: (name: string) => `Volta! O ${name} sente sua falta`,
   console: (name: string) => `🐶 au au! O ${name} te achou no console. Digite "auau" na página, ou o nome dele para um segredo.`,
 
   petEyebrow: 'arquivo secreto desbloqueado',
@@ -134,6 +135,8 @@ const en: UIStrings = {
 
   aboutTitle: 'About',
   aboutKicker: 'straight from my LinkedIn',
+  aboutHello: "Hi, I'm",
+  aboutRole: (title, company) => `${title} at ${company}`,
   photoAlt: (name) => `Photo of ${name}`,
   journeyTitle: 'Journey',
   journeyKicker: 'every stop that brought me here',
@@ -212,7 +215,6 @@ const en: UIStrings = {
   moodHappy: ['woof!', 'more pets!', 'yay!', 'arf!'],
   moodZoomies: 'ZOOMIES!',
   moodSleepy: 'zzz',
-  tabAway: (name) => `Come back! ${name} misses you`,
   console: (name) => `🐶 woof! ${name} found you in the console. Type "woof" on the page, or his name for a secret.`,
 
   petEyebrow: 'secret file unlocked',

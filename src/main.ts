@@ -73,7 +73,6 @@ let theme: ThemeId = (() => {
   if (isTheme(set)) return set
   return pickTheme({ stored: null, prefersLight: false })
 })()
-let pageTitle = document.title
 let dog: Mascot | null = null
 
 // ---- Static bits that never change with the language ---------------------------
@@ -115,7 +114,7 @@ function render() {
   const firstName = profile.name.split(' ')[0] ?? profile.name
 
   document.documentElement.lang = t.htmlLang
-  pageTitle = document.title = t.docTitle(profile.name)
+  document.title = t.docTitle(profile.name)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t.docDescription(profile.name))
   $('.skip').textContent = t.skip
   nav.setAttribute('aria-label', t.navAria)
@@ -424,7 +423,4 @@ document.addEventListener('click', (e) => {
 })
 
 // Tiny touches.
-document.addEventListener('visibilitychange', () => {
-  document.title = document.hidden ? t.tabAway(petName) : pageTitle
-})
 console.log(`%c${t.console(petName)}`, 'font: 600 14px sans-serif; color: #e3a857')

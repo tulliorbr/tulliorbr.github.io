@@ -30,6 +30,21 @@ function clean(v: unknown): Value | undefined {
   return v.replace(CONTROL, '').trim().slice(0, 100)
 }
 
+type Layer = { push: (x: unknown) => unknown }
+const dataLayer = (): Layer => {
+  const w = window as unknown as { dataLayer?: Layer }
+  return (w.dataLayer ??= [] as unknown[])
+}
+
+/** The standard gtag(): the Google tag only reads Arguments objects, so `arguments` itself is pushed. */
+export function gtag(..._args: unknown[]): void {
+  try {
+    dataLayer().push(arguments)
+  } catch {
+    /* analytics must never break the page */
+  }
+}
+
 export function track(event: AnalyticsEvent, params: Record<string, Value> = {}): void {
   const data: Record<string, Value> = {}
   for (const [k, v] of Object.entries(params)) {
@@ -37,10 +52,11 @@ export function track(event: AnalyticsEvent, params: Record<string, Value> = {})
     if (c !== undefined && k !== 'event') data[k] = c
   }
   try {
-    const w = window as unknown as { dataLayer?: { push: (x: unknown) => unknown } }
-    const layer = (w.dataLayer ??= [] as unknown[])
-    layer.push({ event, ...data })
+    // For Tag Manager triggers.
+    dataLayer().push({ event, ...data })
   } catch {
     /* analytics must never break the page */
   }
+  // Straight to GA4 through the Google tag.
+  gtag('event', event, data)
 }

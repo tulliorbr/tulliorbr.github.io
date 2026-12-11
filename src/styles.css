@@ -722,6 +722,34 @@ em { font-style: italic; }
 .social:focus-visible { outline: none; }
 .social-name { font: 400 0.74rem var(--mono); letter-spacing: 0.06em; }
 .foot-small { margin: 0; color: var(--faint); font-size: 0.82rem; }
+.foot-consent {
+  padding: 0.3rem 0; font: inherit; color: var(--faint); background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: color 0.3s;
+}
+.foot-consent:hover { color: var(--ink); }
+
+/* ---------- cookie notice: a quiet note in the corner, never a wall ---------- */
+.consent {
+  position: fixed; z-index: 115; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 0.8rem; align-items: start;
+  width: min(25rem, calc(100vw - 2rem)); padding: 1rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--bg-2) 94%, transparent); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--bg) 60%, transparent);
+  animation: consent-in 0.6s var(--ease) both;
+}
+.consent[hidden] { display: none; }
+@keyframes consent-in { from { opacity: 0; transform: translateY(16px) rotate(-1deg); } }
+.consent-paw { font-size: 1.3rem; line-height: 1.4; }
+.consent-text { margin: 0; font-size: 0.86rem; line-height: 1.55; color: var(--soft); }
+.consent-actions { grid-column: 2; display: flex; gap: 0.5rem; }
+.consent-actions button {
+  min-height: 40px; padding: 0.4rem 1rem; border-radius: 999px; cursor: pointer;
+  font: 500 0.8rem var(--sans); transition: transform 0.4s var(--ease), background 0.3s, color 0.3s;
+}
+.consent-actions button:hover { transform: translateY(-2px); }
+.consent-reject { color: var(--ink); background: none; border: 1px solid var(--line); }
+.consent-accept { color: var(--bg); background: var(--honey); border: 1px solid var(--honey); }
 .foot-pet {
   font-size: 0.95rem; background: none; border: 0; padding: 0.2rem; opacity: 0.35; filter: grayscale(1);
   transition: opacity 0.3s, filter 0.3s, transform 0.5s var(--ease);
@@ -850,6 +878,8 @@ dialog.pet::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent
   .project-shots figure { flex-basis: 85%; }
   .download { width: 11rem; }
   .foot-pet { min-width: 44px; min-height: 44px; }
+  .consent-actions button { flex: 1; min-height: 44px; }
+  .foot-consent { min-height: 44px; }
   .contact { gap: 2rem; }
   .contact-mail { gap: 0.6rem; }
   .socials { justify-content: space-between; max-width: 22rem; }

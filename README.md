@@ -68,7 +68,12 @@ Quando você edita algo no LinkedIn, o texto novo aparece como está até ganhar
 
 ## Analytics (Google Tag Manager)
 
-O container `GTM-K42V56Z6` é carregado por `public/gtm.js` (arquivo externo, a CSP proíbe script inline) e **só** em `tulliorauber.com`, `www.tulliorauber.com` e `tulliorbr.github.io`: local e preview não enviam nada.
+`public/gtm.js` (arquivo externo, a CSP proíbe script inline) carrega, **só** em `tulliorauber.com`, `www.tulliorauber.com` e `tulliorbr.github.io` (local e preview não enviam nada):
+
+* `GTM-W76L6J6B`: a Google tag do GA4 (`G-KV54NX1PKF`), com a medição otimizada (páginas, rolagem, links externos). Os eventos abaixo vão direto para ela via `gtag('event', ...)`: aparecem no GA4 sem configurar nada no Tag Manager.
+* `GTM-K42V56Z6`: o container do Tag Manager, para tags futuras. **Não crie GA4 dentro dele**, ou as visitas contam em dobro. Os eventos também chegam ao `dataLayer` dele como `{ event: ... }`.
+
+**Consentimento (LGPD, Consent Mode v2):** tudo começa negado (`analytics_storage`, `ad_*`); sem escolha, o GA4 só recebe sinais anônimos sem cookies. O aviso no canto (`src/ui/consent.ts`) grava `consent` = `granted` ou `denied` no navegador e manda `gtag('consent', 'update', ...)`. Anúncios nunca são liberados. "Preferências de cookies", no rodapé, reabre o aviso.
 
 O site manda estes eventos para o `dataLayer` (`src/lib/analytics.ts`, `src/ui/analytics.ts`):
 
@@ -88,7 +93,7 @@ O site manda estes eventos para o `dataLayer` (`src/lib/analytics.ts`, `src/ui/a
 | `theme_change`, `language_change` | `theme`, `lang` |
 
 Nunca vai texto digitado (a busca), e-mail ou URL com dados pessoais; os valores são curtos e sem caracteres de controle (testado).
-A CSP libera só `https://www.googletagmanager.com` para scripts e os domínios do Google Analytics para envio. Tags "HTML personalizado" do GTM não rodam (exigiriam `unsafe-inline`); use as tags nativas do GA4.
+A CSP libera só `https://www.googletagmanager.com` para scripts e os domínios do Google Analytics (mais `www.google.com/g/collect`, cópia dos envios da Google tag) para envio. Tags "HTML personalizado" do GTM não rodam (exigiriam `unsafe-inline`); use as tags nativas do GA4.
 
 ## Comandos
 

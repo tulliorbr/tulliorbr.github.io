@@ -86,6 +86,11 @@ const pt = {
   footOpens: (label: string) => `${label} (abre em nova aba)`,
   footMade: (name: string) => `Feito com código, dados e petiscos para o ${name}.`,
   footPet: (name: string) => `Quem é o ${name}?`,
+  consentAria: 'Aviso de cookies',
+  consentText: 'Uso cookies do Google Analytics só para saber quantas pessoas visitam o site e o que mais chama atenção aqui, inclusive quantas fazem carinho no Froid. Nada de anúncios.',
+  consentAccept: 'Aceitar',
+  consentReject: 'Recusar',
+  consentPrefs: 'Preferências de cookies',
 
   moodHappy: ['au au!', 'mais carinho!', 'eba!', 'au!'],
   moodZoomies: 'ZOOMIES!',
@@ -188,6 +193,11 @@ const en: UIStrings = {
   footOpens: (label) => `${label} (opens in a new tab)`,
   footMade: (name) => `Made with code, data and treats for ${name}.`,
   footPet: (name) => `Who is ${name}?`,
+  consentAria: 'Cookie notice',
+  consentText: 'I use Google Analytics cookies only to learn how many people visit and what catches their eye here, including how many pet Froid. No ads.',
+  consentAccept: 'Accept',
+  consentReject: 'Decline',
+  consentPrefs: 'Cookie preferences',
 
   moodHappy: ['woof!', 'more pets!', 'yay!', 'arf!'],
   moodZoomies: 'ZOOMIES!',

@@ -14,6 +14,9 @@ const gtm = readFileSync(join(root, 'public/gtm.js'), 'utf8')
 type Layer = Record<string, unknown>[]
 const layer = () => (window as unknown as { dataLayer: Layer }).dataLayer
 const events = () => layer().filter((e) => typeof e.event === 'string' && !String(e.event).startsWith('gtm.'))
+/** gtag() pushes the Arguments object itself: the Google tag only reads those. */
+const isArgs = (e: unknown) => Object.prototype.toString.call(e) === '[object Arguments]'
+const gtagCalls = () => layer().filter(isArgs).map((e) => [...(e as unknown as unknown[])])
 
 beforeEach(() => {
   ;(window as unknown as { dataLayer?: Layer }).dataLayer = []
@@ -21,15 +24,16 @@ beforeEach(() => {
 })
 
 describe('track', () => {
-  it('pushes the event with its details to the dataLayer', () => {
+  it('pushes the event for Tag Manager and as a gtag event for GA4', () => {
     track('social_click', { network: 'linkedin' })
-    expect(layer()).toEqual([{ event: 'social_click', network: 'linkedin' }])
+    expect(layer()[0]).toEqual({ event: 'social_click', network: 'linkedin' })
+    expect(gtagCalls()).toEqual([['event', 'social_click', { network: 'linkedin' }]])
   })
 
   it('creates the dataLayer when GTM has not loaded', () => {
     delete (window as unknown as { dataLayer?: Layer }).dataLayer
     track('theme_change', { theme: 'dia' })
-    expect(layer()).toEqual([{ event: 'theme_change', theme: 'dia' }])
+    expect(layer()[0]).toEqual({ event: 'theme_change', theme: 'dia' })
   })
 
   it('keeps only short plain values: no objects, no control characters, no huge strings', () => {
@@ -138,12 +142,18 @@ describe('mountAnalytics', () => {
   })
 })
 
-describe('GTM loader', () => {
-  const run = (hostname: string) => {
+describe('Google tags loader', () => {
+  const run = (hostname: string, stored: string | null = null, storageThrows = false) => {
     const added: Record<string, unknown>[] = []
     const ctx: Record<string, unknown> = {
       location: { hostname },
       Date,
+      localStorage: {
+        getItem: () => {
+          if (storageThrows) throw new Error('private')
+          return stored
+        },
+      },
       document: {
         createElement: () => ({}),
         head: { appendChild: (s: Record<string, unknown>) => added.push(s) },
@@ -151,21 +161,45 @@ describe('GTM loader', () => {
     }
     ctx.window = ctx
     runInNewContext(gtm, ctx)
-    return { added, dataLayer: ctx.dataLayer as Layer | undefined }
+    const dl = (ctx.dataLayer ?? []) as unknown[]
+    return { added: added.map((s) => s.src), dataLayer: dl, calls: dl.filter(isArgs).map((e) => [...(e as unknown[])]) }
   }
 
-  it('loads the container only on the real site', () => {
+  it('loads the GA4 Google tag and the Tag Manager container only on the real site', () => {
     for (const host of ['tulliorauber.com', 'www.tulliorauber.com', 'tulliorbr.github.io']) {
-      const { added, dataLayer } = run(host)
-      expect(added, host).toHaveLength(1)
-      expect(added[0]!.src).toBe('https://www.googletagmanager.com/gtm.js?id=GTM-K42V56Z6')
-      expect(added[0]!.async).toBe(true)
-      expect(dataLayer![0]).toMatchObject({ event: 'gtm.js' })
+      const { added } = run(host)
+      expect(added, host).toEqual([
+        'https://www.googletagmanager.com/gtm.js?id=GTM-W76L6J6B',
+        'https://www.googletagmanager.com/gtm.js?id=GTM-K42V56Z6',
+      ])
     }
   })
 
   it('stays off locally and on look alike hosts', () => {
-    for (const host of ['localhost', '127.0.0.1', 'tulliorauber.com.evil.example', 'eviltulliorauber.com']) expect(run(host).added, host).toHaveLength(0)
+    for (const host of ['localhost', '127.0.0.1', 'tulliorauber.com.evil.example', 'eviltulliorauber.com']) expect(run(host).added, host).toEqual([])
+  })
+
+  it('starts with analytics and ads denied, before any tag loads (Consent Mode v2)', () => {
+    const { calls, dataLayer } = run('tulliorauber.com')
+    expect(calls[0]).toEqual([
+      'consent',
+      'default',
+      { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 },
+    ])
+    expect(dataLayer.findIndex(isArgs)).toBe(0)
+  })
+
+  it('grants analytics, never ads, when the visitor already accepted', () => {
+    const [, , state] = run('tulliorauber.com', 'granted').calls[0]! as [string, string, Record<string, string>]
+    expect(state.analytics_storage).toBe('granted')
+    expect(state.ad_storage).toBe('denied')
+    expect(state.ad_user_data).toBe('denied')
+  })
+
+  it('treats anything else in storage, or blocked storage, as denied', () => {
+    for (const stored of ['denied', 'GRANTED', '"><script>', 'true'])
+      expect((run('tulliorauber.com', stored).calls[0]![2] as Record<string, string>).analytics_storage, stored).toBe('denied')
+    expect((run('tulliorauber.com', 'granted', true).calls[0]![2] as Record<string, string>).analytics_storage).toBe('denied')
   })
 
   it('is an external file loaded from the head, with no inline script', () => {
@@ -186,7 +220,8 @@ describe('content security policy with analytics', () => {
 
   it('lets analytics send hits only to Google Analytics and Tag Manager', () => {
     expect(directive('connect-src').split(' ').slice(1).sort()).toEqual(
-      ["'self'", 'https://*.analytics.google.com', 'https://*.google-analytics.com', 'https://*.googletagmanager.com'].sort(),
+      // www.google.com/g/collect: the Google tag sends a copy of each GA4 hit there.
+      ["'self'", 'https://*.analytics.google.com', 'https://*.google-analytics.com', 'https://*.googletagmanager.com', 'https://www.google.com'].sort(),
     )
     expect(directive('img-src')).toContain('https://*.google-analytics.com')
     expect(directive('frame-src')).toBe("frame-src 'none'")

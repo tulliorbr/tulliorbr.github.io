@@ -25,6 +25,7 @@ import { mountTechSearch, renderTechInfo } from './ui/tech-search'
 import type { Mascot } from './ui/three/mascot'
 import { track } from './lib/analytics'
 import { mountAnalytics } from './ui/analytics'
+import { mountConsent } from './ui/consent'
 
 const baseProfile = loadProfile()
 const raw = loadRawContent()
@@ -88,6 +89,7 @@ const foot = $('[data-footer]')
 const langBtn = $<HTMLButtonElement>('[data-lang]')
 let cleanups: (() => void)[] = []
 let petDialog: HTMLDialogElement | null = null
+let consent: ReturnType<typeof mountConsent> | null = null
 
 function renderPhrase(phrase: string, highlight: string) {
   const el = $('[data-phrase]')
@@ -212,7 +214,13 @@ function render() {
       `${synced} ${t.footMade(petName)} `,
       h('button', { class: 'foot-pet', type: 'button', 'data-pet-open': '', 'aria-label': t.footPet(petName), 'data-cursor': '?' }, '🐾'),
     ),
+    h('p', { class: 'foot-small' }, h('button', { class: 'foot-consent', type: 'button', 'data-consent-open': '' }, t.consentPrefs)),
   )
+
+  // Cookie notice in the current language; it only shows until the visitor chooses.
+  consent?.destroy()
+  consent = mountConsent(t)
+  foot.querySelector('[data-consent-open]')?.addEventListener('click', () => consent?.open())
 
   // Froid's secret file
   petDialog?.remove()

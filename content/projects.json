@@ -17,7 +17,22 @@
           "url": "https://eleventickets.com"
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "file": "projects/eleventickets-home.webp",
+          "alt": {
+            "pt": "Página inicial da ElevenTickets, com banner de evento em destaque, busca e categorias de eventos",
+            "en": "ElevenTickets home page, with a featured event banner, search and event categories"
+          }
+        },
+        {
+          "file": "projects/eleventickets-compra.webp",
+          "alt": {
+            "pt": "Página de um evento na ElevenTickets, com informações gerais e a escolha de ingressos por lote",
+            "en": "An event page on ElevenTickets, with general information and ticket selection by batch"
+          }
+        }
+      ],
       "technologies": [
         "vue",
         "typescript",
@@ -57,7 +72,22 @@
           "url": "https://app.psycat.online"
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "file": "projects/psycat-lp.webp",
+          "alt": {
+            "pt": "Landing page do Psycat, com chamada para os planos e uma prévia da agenda semanal",
+            "en": "Psycat landing page, with a call to see the plans and a preview of the weekly calendar"
+          }
+        },
+        {
+          "file": "projects/psycat-app.webp",
+          "alt": {
+            "pt": "Painel inicial do app Psycat já logado, com sessões do dia, pacientes ativos e inadimplência",
+            "en": "Psycat app dashboard after sign in, with today's sessions, active patients and overdue payments"
+          }
+        }
+      ],
       "technologies": [
         "typescript",
         "next.js",
@@ -102,7 +132,15 @@
           "url": "https://blankapsico.com"
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "file": "projects/blanka-lp.webp",
+          "alt": {
+            "pt": "Landing page da psicóloga Blanka Finoketti, com título em destaque e uma forma 3D colorida",
+            "en": "Psychologist Blanka Finoketti's landing page, with a large headline and a colorful 3D shape"
+          }
+        }
+      ],
       "technologies": [
         "typescript",
         "react",

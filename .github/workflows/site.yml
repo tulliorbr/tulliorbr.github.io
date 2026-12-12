@@ -84,6 +84,9 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: npm run build
+      # Browsers and the CDN can hold the old page for minutes: keep its CSS and JS so it never loads blank.
+      - name: Manter os arquivos da versão anterior
+        run: npm run keep-assets
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

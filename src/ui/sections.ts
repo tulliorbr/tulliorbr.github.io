@@ -27,7 +27,15 @@ function block(id: string, index: string, title: string, kicker: string, ...cont
 export function renderAbout(profile: Profile, t: UIStrings): HTMLElement | null {
   if (!profile.about) return null
   const photo = profile.photo
-    ? h('figure', { class: 'about-photo', 'data-reveal': '' }, localImage(`./${profile.photo.file}?v=${profile.photo.hash}`, t.photoAlt(profile.name)))
+    ? h(
+        'figure',
+        { class: 'about-photo', 'data-reveal': '' },
+        h(
+          'button',
+          { type: 'button', class: 'shot-open', 'data-shot': '0', 'aria-label': t.shotOpen(t.photoAlt(profile.name)), 'data-cursor': '+' },
+          localImage(`./${profile.photo.file}?v=${profile.photo.hash}`, t.photoAlt(profile.name)),
+        ),
+      )
     : null
   const now = profile.experience.find((e) => e.current)
   const role = now?.title ? (now.company ? t.aboutRole(now.title, now.company) : now.title) : ''

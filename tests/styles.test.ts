@@ -12,6 +12,10 @@ describe('styles', () => {
   it('shows the profile photo in full color', () => {
     for (const body of rules('.about-photo')) expect(body).not.toMatch(/grayscale/)
   })
+  it('keeps the gold ring over the profile photo from blocking the click that enlarges it', () => {
+    expect(css).toMatch(/\.about-photo::after\s*\{[^}]*pointer-events:\s*none/)
+    expect(css).toMatch(/\.about-photo \.shot-open\s*\{[^}]*height:\s*100%/)
+  })
   it('does not paint the first letter of the bio in another color', () => {
     expect(css).not.toMatch(/about-text[^{]*::first-letter/)
   })

@@ -10,6 +10,7 @@ export type AnalyticsEvent =
   | 'project_open'
   | 'project_link_click'
   | 'project_image_open'
+  | 'about_photo_open'
   | 'nav_click'
   | 'tech_view'
   | 'tech_pick'

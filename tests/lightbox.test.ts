@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { renderProjects } from '../src/ui/sections'
+import { renderAbout, renderProjects } from '../src/ui/sections'
 import { mountLightbox } from '../src/ui/lightbox'
 import { UI } from '../src/i18n/ui'
 
@@ -115,6 +115,54 @@ describe('project image viewer', () => {
     shot(1).click()
     const layer = (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer
     expect(layer).toContainEqual({ event: 'project_image_open', project: 'Psycat', image: 2 })
+  })
+
+  describe('About photo', () => {
+    const about = () =>
+      renderAbout(
+        { name: 'Tullio Rauber', about: 'Sobre mim', location: null, experience: [], photo: { file: 'profile.png', hash: 'abcdef123456' } } as unknown as Parameters<typeof renderAbout>[0],
+        t,
+      )!
+    const photo = () => document.querySelector<HTMLButtonElement>('.about-photo [data-shot]')!
+
+    it('opens the photo large on its own, named after the person, with no arrows', () => {
+      document.body.append(about())
+      stop = mountLightbox(document, t)
+      photo().click()
+      expect(box().open).toBe(true)
+      expect(shown().getAttribute('src')).toBe('./profile.png?v=abcdef123456')
+      expect(box().getAttribute('aria-label')).toBe(t.photoAlt('Tullio Rauber'))
+      expect(box().querySelector('.lightbox-caption')!.textContent).toBe(t.photoAlt('Tullio Rauber'))
+      expect(box().querySelector<HTMLButtonElement>('[data-shot-next]')!.hidden).toBe(true)
+      key('ArrowRight')
+      expect(shown().getAttribute('src')).toBe('./profile.png?v=abcdef123456')
+    })
+
+    it('never mixes the photo with project screenshots', () => {
+      document.body.append(about())
+      stop = mountLightbox(document, t)
+      shot(0).click()
+      expect(box().querySelector('.lightbox-count')!.textContent).toBe(t.shotCount(1, 2))
+      key('ArrowLeft')
+      expect(shown().getAttribute('src')).toBe('./projects/a-app.webp')
+    })
+
+    it('reports the photo opening with its own event, not as a project image', () => {
+      document.body.append(about())
+      stop = mountLightbox(document, t)
+      photo().click()
+      const layer = (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer
+      expect(layer).toContainEqual({ event: 'about_photo_open' })
+      expect(layer.some((e) => e.event === 'project_image_open')).toBe(false)
+    })
+
+    it('refuses a tampered photo src', () => {
+      document.body.append(about())
+      stop = mountLightbox(document, t)
+      photo().querySelector('img')!.setAttribute('src', 'javascript:alert(1)')
+      photo().click()
+      expect(box()?.open ?? false).toBe(false)
+    })
   })
 
   it('removes its listener and dialog on destroy', () => {

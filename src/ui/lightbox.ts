@@ -4,7 +4,7 @@ import { h, localImage } from './dom'
 
 type Shot = { src: string; alt: string }
 
-/** Opens project screenshots large: click a shot, walk with the arrows, close with Esc or a click outside. */
+/** Opens images large (project screenshots and the About photo): click one, walk with the arrows, close with Esc or a click outside. */
 export function mountLightbox(root: Document | HTMLElement, t: UIStrings): () => void {
   let box: HTMLDialogElement | null = null
   let shots: Shot[] = []
@@ -89,12 +89,13 @@ export function mountLightbox(root: Document | HTMLElement, t: UIStrings): () =>
     shots = list
     opener = btn
     box ??= build()
-    const project = btn.closest('.project')?.querySelector('.project-name')?.textContent ?? ''
-    box.setAttribute('aria-label', project)
+    const project = btn.closest('.project')?.querySelector('.project-name')?.textContent ?? null
+    box.setAttribute('aria-label', project ?? list[start]!.alt)
     show(start)
     if (typeof box.showModal === 'function') box.showModal()
     else box.setAttribute('open', '')
-    track('project_image_open', { project, image: start + 1 })
+    if (project === null) track('about_photo_open')
+    else track('project_image_open', { project, image: start + 1 })
   }
 
   root.addEventListener('click', onClick)

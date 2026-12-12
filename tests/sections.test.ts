@@ -64,6 +64,15 @@ describe('sections', () => {
     expect(renderAbout({ ...profile, photo: null }, t)!.querySelector('img')).toBeNull()
   })
 
+  it('lets the About photo be opened large, through a labelled button', () => {
+    const el = renderAbout({ ...profile, name: 'Tullio Rauber', photo: { file: 'profile.jpg', hash: 'abcdef123456' } }, t)!
+    const btn = el.querySelector<HTMLButtonElement>('.about-photo button.shot-open[data-shot]')!
+    expect(btn.type).toBe('button')
+    expect(btn.getAttribute('aria-label')).toBe(t.shotOpen(t.photoAlt('Tullio Rauber')))
+    expect(btn.querySelector('img')?.getAttribute('src')).toBe('./profile.jpg?v=abcdef123456')
+    expect(renderAbout({ ...profile, photo: null }, t)!.querySelector('[data-shot]')).toBeNull()
+  })
+
   it('opens the About section with the full name in evidence, the current role and the city', () => {
     const current = { ...profile.experience[0]!, title: 'Desenvolvedor Full Stack', company: 'Data4Company', current: true, end: null }
     const el = renderAbout({ ...profile, name: 'Tullio Rauber', location: 'Porto Alegre, RS', experience: [current] }, t)!
